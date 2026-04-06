@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Terms & Conditions{% endblock %}
+{% block content %}
+<section class="booking-section">
+  <div class="container">
+    <div class="booking-progress">
+      <div class="step done">✓</div><div class="step-line active"></div>
+      <div class="step done">✓</div><div class="step-line active"></div>
+      <div class="step done">✓</div><div class="step-line active"></div>
+      <div class="step active">4</div>
+    </div>
+    <div class="booking-card">
+      <h2>Terms & <span class="gold">Conditions</span></h2>
+      <div class="terms-box">
+        <h4>Please read carefully before proceeding:</h4>
+        <ul>
+          <li>Valid driving license is mandatory for self-drive bookings.</li>
+          <li>The vehicle must be returned in the same condition.</li>
+          <li>Fuel costs are borne by the customer for self-drive.</li>
+          <li>Any damage to the vehicle will be charged to the customer.</li>
+          <li>Advance payment of ₹100 is non-refundable upon cancellation within 24 hours.</li>
+          <li>Bookings are subject to vehicle availability.</li>
+          <li>Om Muruga Travels reserves the right to reject any booking.</li>
+        </ul>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="terms-check">
+          {{ form.terms_accepted }}
+          <label for="{{ form.terms_accepted.id_for_label }}">I have read and agree to the Terms & Conditions</label>
+          {% if form.terms_accepted.errors %}<span class="field-error">{{ form.terms_accepted.errors.0 }}</span>{% endif %}
+        </div>
+        <button type="submit" class="btn-gold-full">Proceed to Payment →</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

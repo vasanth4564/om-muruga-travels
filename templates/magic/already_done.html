@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Already Updated{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card" style="text-align:center">
+    <div style="font-size:4rem; margin-bottom:16px">⚠️</div>
+    <h2>Already <span class="gold">Updated</span></h2>
+    <p style="color:var(--grey-light)">
+      Booking #{{ booking.id }} is already <strong>{{ booking.status|title }}</strong>.
+      No changes made.
+    </p>
+    <a href="{% url 'admin_dashboard' %}" class="btn-gold-large" style="margin-top:24px; display:inline-block">
+      Go to Dashboard
+    </a>
+  </div>
+</section>
+{% endblock %}

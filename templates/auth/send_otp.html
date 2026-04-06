@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Login — Om Muruga Travels{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h2>Welcome Back</h2>
+      <p>Enter your mobile number to continue</p>
+    </div>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Mobile Number</label>
+        {{ form.phone }}
+        {% if form.phone.errors %}
+          <span class="field-error">{{ form.phone.errors.0 }}</span>
+        {% endif %}
+      </div>
+      <button type="submit" class="btn-gold-full">Send OTP →</button>
+    </form>
+    <p class="auth-note">New user? You'll be registered automatically after OTP verification.</p>
+  </div>
+</section>
+{% endblock %}

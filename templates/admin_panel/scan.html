@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% block title %}Scan QR Code{% endblock %}
+
+{% block extra_css %}
+<style>
+  .scan-wrapper {
+    max-width: 420px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  #qr-video {
+    width: 100%;
+    height: 350px;
+    border-radius: 12px;
+    border: 2px solid var(--gold);
+    background: #000;
+    object-fit: cover;
+    display: block;
+  }
+  #qr-canvas {
+    display: none;
+  }
+  .scan-frame {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .corner {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-color: var(--gold);
+    border-style: solid;
+  }
+  .corner-tl { top: 10px; left: 10px; border-width: 3px 0 0 3px; }
+  .corner-tr { top: 10px; right: 10px; border-width: 3px 3px 0 0; }
+  .corner-bl { bottom: 10px; left: 10px; border-width: 0 0 3px 3px; }
+  .corner-br { bottom: 10px; right: 10px; border-width: 0 3px 3px 0; }
+  #scan-status {
+    padding: 12px;
+    border-radius: 8px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+    background: var(--dark-3);
+    color: var(--gold);
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .manual-section {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:500px">
+    <a href="{% url 'admin_dashboard' %}" class="back-link">← Back</a>
+
+    <div class="page-header">
+      <h1>Scan <span class="gold">QR Code</span></h1>
+    </div>
+
+    <div class="booking-card">
+      <div class="scan-wrapper">
+
+        <!-- Camera -->
+        <div class="scan-frame">
+          <video id="qr-video" autoplay playsinline muted></video>
+          <div class="corner corner-tl"></div>
+          <div class="corner corner-tr"></div>
+          <div class="corner corner-bl"></div>
+          <div class="corner corner-br"></div>
+        </div>
+
+        <canvas id="qr-canvas"></canvas>
+
+        <!-- Status -->
+        <div id="scan-status">⏳ Initializing camera...</div>
+
+        <!-- Start Button -->
+        <button
+          id="start-btn"
+          class="btn-gold-full"
+          onclick="startCamera()"
+          style="margin-bottom:12px"
+        >
+          📷 Start Camera
+        </button>
+
+        <!-- Manual Input -->
+        <div class="manual-section">
+          <p style="color:var(--grey-light); font-size:0.85rem; margin-bottom:12px">
+            Camera work agalaya? Token manually enter pannunga:
+          </p>
+          <div style="display:flex; gap:8px">
+            <input
+              type="text"
+              id="manual-token"
+              class="form-input"
+              placeholder="QR token paste pannunga"
+            />
+            <button
+              onclick="goToToken()"
+              class="btn-gold"
+              style="padding:12px 16px; white-space:nowrap"
+            >
+              Go →
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
+<script>
+  const video   = document.getElementById('qr-video');
+  const canvas  = document.getElementById('qr-canvas');
+  const ctx     = canvas.getContext('2d');
+  const status  = document.getElementById('scan-status');
+  const startBtn = document.getElementById('start-btn');
+  let scanning  = false;
+  let stream    = null;
+
+  // Auto start on page load
+  window.addEventListener('load', () => {
+    startCamera();
+  });
+
+  function startCamera() {
+    status.innerHTML = '⏳ Camera starting...';
+    startBtn.disabled = true;
+    startBtn.innerHTML = '⏳ Starting...';
+
+    // Stop existing stream if any
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+    }
+
+    navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      }
+    })
+    .then(s => {
+      stream   = s;
+      scanning = true;
+      video.srcObject = stream;
+
+      video.onloadedmetadata = () => {
+        video.play();
+        status.innerHTML = '📷 Camera ready — QR code காட்டுங்க';
+        startBtn.innerHTML = '🔄 Restart Camera';
+        startBtn.disabled  = false;
+        requestAnimationFrame(scanFrame);
+      };
+    })
+    .catch(err => {
+      console.error('Camera error:', err);
+      startBtn.disabled  = false;
+      startBtn.innerHTML = '📷 Try Again';
+
+      if (err.name === 'NotAllowedError') {
+        status.innerHTML = '❌ Camera permission denied! Browser settings la allow pannunga.';
+      } else if (err.name === 'NotFoundError') {
+        status.innerHTML = '❌ Camera not found! Manual input use pannunga.';
+      } else {
+        status.innerHTML = '❌ Camera error: ' + err.message;
+      }
+    });
+  }
+
+  function scanFrame() {
+    if (!scanning) return;
+
+    if (video.readyState === video.HAVE_ENOUGH_DATA) {
+      canvas.width  = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(
+        imageData.data,
+        imageData.width,
+        imageData.height,
+        { inversionAttempts: 'dontInvert' }
+      );
+
+      if (code) {
+        scanning = false;
+        status.innerHTML = '✅ QR Detected! Redirecting...';
+
+        // Stop camera
+        if (stream) stream.getTracks().forEach(t => t.stop());
+
+        // Extract token
+        const data  = code.data.trim();
+        let token   = data;
+
+        // If full URL pasted accidentally
+        if (data.includes('verify/')) {
+          token = data.split('verify/').pop().replace(/\//g, '');
+        } else if (data.includes('/')) {
+          const parts = data.split('/').filter(p => p.length > 10);
+          token = parts[parts.length - 1];
+        }
+
+        setTimeout(() => {
+          window.location.href = '/admin-panel/scan/verify/' + token + '/';
+        }, 800);
+        return;
+      }
+    }
+    requestAnimationFrame(scanFrame);
+  }
+
+  function goToToken() {
+    const input = document.getElementById('manual-token').value.trim();
+    if (!input) {
+      alert('Token enter pannunga!');
+      return;
+    }
+
+    let token = input;
+
+    // Handle full URL paste
+    if (input.includes('verify/')) {
+      token = input.split('verify/').pop().replace(/\//g, '');
+    } else if (input.includes('/')) {
+      const parts = input.split('/').filter(p => p.length > 10);
+      token = parts[parts.length - 1];
+    }
+
+    window.location.href = '/admin-panel/scan/verify/' + token + '/';
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Om Muruga Travels{% endblock %}</title>
+  {% load static %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="{% url 'home' %}" class="nav-brand">
+      <span class="brand-icon">🚗</span>
+      <span class="brand-name">Om Muruga <span class="gold">Travels</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="{% url 'home' %}" class="nav-link">Home</a>
+      <a href="{% url 'about' %}" class="nav-link">About</a>
+      <a href="{% url 'categories' %}" class="nav-link">Book a Car</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'user_dashboard' %}" class="nav-link">My Bookings</a>
+        {% if user.is_admin %}
+          <a href="{% url 'admin_dashboard' %}" class="nav-link gold">Admin</a>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="nav-btn btn-outline">Logout</a>
+      {% else %}
+        <a href="{% url 'send_otp' %}" class="nav-btn btn-gold">Login</a>
+      {% endif %}
+    </div>
+    <button class="hamburger" id="hamburger">☰</button>
+  </div>
+</nav>
+
+<!-- Messages -->
+{% if messages %}
+<div class="messages-container">
+  {% for message in messages %}
+    <div class="message message-{{ message.tags }}">
+      {{ message }}
+      <button class="msg-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Main Content -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <h3>Om Muruga <span class="gold">Travels</span></h3>
+      <p>Premium car rental service for every journey.</p>
+    </div>
+    <div class="footer-links">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'about' %}">About</a>
+      <a href="{% url 'categories' %}">Book Now</a>
+    </div>
+    <div class="footer-contact">
+      <p>📞 +91 98765 43210</p>
+      <p>📧 info@ommuruga.in</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Om Muruga Travels. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

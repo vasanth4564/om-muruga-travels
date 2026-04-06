@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Booking #{{ booking.id }}{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <a href="{% url 'admin_dashboard' %}" class="back-link">← Back to Dashboard</a>
+    <h1>Booking <span class="gold">#{{ booking.id }}</span></h1>
+
+    <!-- Status Alert Banner -->
+    {% if booking.status == 'approved' %}
+    <div class="status-banner approved-banner">
+      ✅ This booking has been <strong>Approved</strong>
+    </div>
+    {% elif booking.status == 'rejected' %}
+    <div class="status-banner rejected-banner">
+      ❌ This booking has been <strong>Rejected</strong>
+    </div>
+    {% else %}
+    <div class="status-banner pending-banner">
+      ⏳ This booking is <strong>Pending</strong> review
+    </div>
+    {% endif %}
+
+    <div class="booking-detail-grid">
+      <!-- Customer Info -->
+      <div class="detail-section">
+        <h3>👤 Customer Info</h3>
+        <p><strong>Name:</strong> {{ booking.name }}</p>
+        <p><strong>Phone:</strong> {{ booking.phone }}</p>
+        {% if booking.alt_phone %}<p><strong>Alt Phone:</strong> {{ booking.alt_phone }}</p>{% endif %}
+        <p><strong>Email:</strong> {{ booking.email|default:"—" }}</p>
+        <p><strong>Location:</strong> {{ booking.location }}</p>
+      </div>
+
+      <!-- Booking Info -->
+      <div class="detail-section">
+        <h3>🚗 Booking Info</h3>
+        <p><strong>Car:</strong> {{ booking.car.name }}</p>
+        <p><strong>Type:</strong> {{ booking.get_booking_type_display }}</p>
+        <p><strong>From:</strong> {{ booking.from_date }}</p>
+        <p><strong>To:</strong> {{ booking.to_date }}</p>
+        <p><strong>Status:</strong> <span class="status-badge {{ booking.status }}">{{ booking.status|title }}</span></p>
+        <p><strong>Advance Paid:</strong> {% if booking.payment_done %}<span class="gold">✅ ₹{{ booking.advance_amount }}</span>{% else %}❌ Not Paid{% endif %}</p>
+        <p><strong>Booked On:</strong> {{ booking.created_at|date:"d M Y, h:i A" }}</p>
+      </div>
+
+      <!-- Documents -->
+      <div class="detail-section">
+        <h3>📎 Documents</h3>
+        <div class="doc-images">
+          <div>
+            <p>Aadhar Card:</p>
+            <a href="{{ booking.aadhar_image.url }}" target="_blank">
+              <img src="{{ booking.aadhar_image.url }}" class="doc-thumb" alt="Aadhar"/>
+            </a>
+            <a href="{{ booking.aadhar_image.url }}" target="_blank" class="doc-link">Open Full Image ↗</a>
+          </div>
+          <div>
+            <p>Driving License:</p>
+            <a href="{{ booking.license_image.url }}" target="_blank">
+              <img src="{{ booking.license_image.url }}" class="doc-thumb" alt="License"/>
+            </a>
+            <a href="{{ booking.license_image.url }}" target="_blank" class="doc-link">Open Full Image ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Update Status Form -->
+    <div class="admin-action-card">
+      <h3>🔧 Update Booking Status</h3>
+      <form method="post" action="{% url 'admin_update_status' booking.id %}" class="status-form">
+        {% csrf_token %}
+        <select name="status" class="status-select">
+          <option value="pending"  {% if booking.status == 'pending'  %}selected{% endif %}>⏳ Pending</option>
+          <option value="approved" {% if booking.status == 'approved' %}selected{% endif %}>✅ Approve</option>
+          <option value="rejected" {% if booking.status == 'rejected' %}selected{% endif %}>❌ Reject</option>
+        </select>
+        <button type="submit" class="btn-gold">Update Status</button>
+      </form>
+    </div>
+
+    <!-- WhatsApp Notification Section -->
+    <div class="admin-action-card whatsapp-card">
+      <h3>📲 Notify Customer on WhatsApp</h3>
+      <p>Send booking status update directly to the customer's WhatsApp.</p>
+
+      {% if booking.status == 'approved' %}
+      <a href="{{ whatsapp_approved_url }}" target="_blank" class="btn-whatsapp">
+        📲 Send Approval Message to {{ booking.name }}
+      </a>
+
+      {% elif booking.status == 'rejected' %}
+      <a href="{{ whatsapp_rejected_url }}" target="_blank" class="btn-whatsapp btn-whatsapp-red">
+        📲 Send Rejection Message to {{ booking.name }}
+      </a>
+
+      {% else %}
+      <p class="wa-note">⚠️ Update the status to Approved or Rejected first — then the WhatsApp notify button will appear here.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}Verify Booking #{{ booking.id }}{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:600px">
+
+    <!-- Header -->
+    <div style="text-align:center; margin-bottom:32px">
+      <div style="font-size:3rem; margin-bottom:12px">📋</div>
+      <h1>Booking <span class="gold">#{{ booking.id }}</span></h1>
+      <p style="color:var(--grey-light)">
+        Review all details and documents before deciding
+      </p>
+    </div>
+
+    <!-- Customer Info -->
+    <div class="detail-section" style="margin-bottom:16px">
+      <h3>👤 Customer Info</h3>
+      <div class="booking-summary" style="margin-top:16px">
+        <div class="summary-row">
+          <span>Name</span>
+          <strong>{{ booking.name }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Phone</span>
+          <strong>{{ booking.phone }}</strong>
+        </div>
+        {% if booking.alt_phone %}
+        <div class="summary-row">
+          <span>Alt Phone</span>
+          <strong>{{ booking.alt_phone }}</strong>
+        </div>
+        {% endif %}
+        <div class="summary-row">
+          <span>Email</span>
+          <strong>{{ booking.email|default:"—" }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Location</span>
+          <strong>{{ booking.location }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking Info -->
+    <div class="detail-section" style="margin-bottom:16px">
+      <h3>🚗 Booking Info</h3>
+      <div class="booking-summary" style="margin-top:16px">
+        <div class="summary-row">
+          <span>Car</span>
+          <strong>{{ booking.car.name }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Category</span>
+          <strong>{{ booking.car.category.seat_type }} Seater</strong>
+        </div>
+        <div class="summary-row">
+          <span>Type</span>
+          <strong>{{ booking.get_booking_type_display }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>From</span>
+          <strong>{{ booking.from_date }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>To</span>
+          <strong>{{ booking.to_date }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Advance Paid</span>
+          <strong class="gold">✅ ₹{{ booking.advance_amount }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Booked On</span>
+          <strong>{{ booking.created_at|date:"d M Y, h:i A" }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="detail-section" style="margin-bottom:24px">
+      <h3>📎 Documents — Verify Carefully!</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px">
+
+        <!-- Aadhar -->
+        <div>
+          <p style="color:var(--grey-light); font-size:0.85rem; margin-bottom:8px">
+            🪪 Aadhar Card
+          </p>
+          <a href="{{ booking.aadhar_image.url }}" target="_blank">
+            <img
+              src="{{ booking.aadhar_image.url }}"
+              style="width:100%; height:140px; object-fit:cover;
+                     border-radius:10px; border:2px solid rgba(201,168,76,0.3)"
+              alt="Aadhar"
+            />
+          </a>
+          
+            href="{{ booking.aadhar_image.url }}"
+            target="_blank"
+            class="doc-link"
+            style="text-align:center; display:block; margin-top:6px"
+          >
+            Open Full Image ↗
+          </a>
+        </div>
+
+        <!-- License -->
+        <div>
+          <p style="color:var(--grey-light); font-size:0.85rem; margin-bottom:8px">
+            🪪 Driving License
+          </p>
+          <a href="{{ booking.license_image.url }}" target="_blank">
+            <img
+              src="{{ booking.license_image.url }}"
+              style="width:100%; height:140px; object-fit:cover;
+                     border-radius:10px; border:2px solid rgba(201,168,76,0.3)"
+              alt="License"
+            />
+          </a>
+          
+            href="{{ booking.license_image.url }}"
+            target="_blank"
+            class="doc-link"
+            style="text-align:center; display:block; margin-top:6px"
+          >
+            Open Full Image ↗
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Approve / Reject -->
+    <div class="admin-action-card" style="text-align:center">
+      <h3 style="margin-bottom:8px">🔧 Your Decision</h3>
+      <p style="color:var(--grey-light); font-size:0.9rem; margin-bottom:24px">
+        Documents verify பண்ணிட்டீங்களா? இப்போ decide பண்ணுங்க:
+      </p>
+
+      <form method="post">
+        {% csrf_token %}
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
+
+          <button
+            type="submit"
+            name="action"
+            value="approve"
+            class="btn-gold-full"
+            style="background:#4caf50; font-size:1.1rem; padding:18px"
+            onclick="return confirm('✅ Confirm APPROVE for {{ booking.name }}?')"
+          >
+            ✅ Approve
+          </button>
+
+          <button
+            type="submit"
+            name="action"
+            value="reject"
+            class="btn-gold-full"
+            style="background:#f44336; font-size:1.1rem; padding:18px"
+            onclick="return confirm('❌ Confirm REJECT for {{ booking.name }}?')"
+          >
+            ❌ Reject
+          </button>
+
+        </div>
+      </form>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

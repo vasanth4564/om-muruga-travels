@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Upload Documents{% endblock %}
+{% block content %}
+<section class="booking-section">
+  <div class="container">
+    <div class="booking-progress">
+      <div class="step done">✓</div><div class="step-line active"></div>
+      <div class="step done">✓</div><div class="step-line active"></div>
+      <div class="step active">3</div><div class="step-line"></div>
+      <div class="step">4</div>
+    </div>
+    <div class="booking-card">
+      <h2>Upload <span class="gold">Documents</span></h2>
+      <p class="doc-note">⚠️ Documents are mandatory for booking confirmation.</p>
+      <form method="post" enctype="multipart/form-data" class="booking-form">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Aadhar Card Image *</label>
+          {{ form.aadhar_image }}
+          {% if form.aadhar_image.errors %}<span class="field-error">{{ form.aadhar_image.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label>Driving License Image *</label>
+          {{ form.license_image }}
+          {% if form.license_image.errors %}<span class="field-error">{{ form.license_image.errors.0 }}</span>{% endif %}
+        </div>
+        <button type="submit" class="btn-gold-full">Continue →</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

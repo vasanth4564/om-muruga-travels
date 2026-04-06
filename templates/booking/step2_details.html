@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Booking Details{% endblock %}
+{% block content %}
+<section class="booking-section">
+  <div class="container">
+    <div class="booking-progress">
+      <div class="step done">✓</div><div class="step-line active"></div>
+      <div class="step active">2</div><div class="step-line"></div>
+      <div class="step">3</div><div class="step-line"></div>
+      <div class="step">4</div>
+    </div>
+    <div class="booking-card">
+      <h2>Your <span class="gold">Details</span></h2>
+      <form method="post" class="booking-form">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label>{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+          {{ field }}
+          {% if field.errors %}<span class="field-error">{{ field.errors.0 }}</span>{% endif %}
+        </div>
+        {% endfor %}
+        {% if form.non_field_errors %}
+          <div class="form-error">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+        <button type="submit" class="btn-gold-full">Continue →</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

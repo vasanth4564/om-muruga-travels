@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <a href="{% url 'admin_car_list' %}" class="back-link">← Back to Cars</a>
+    <h1>{{ title }}</h1>
+    <div class="booking-card">
+      <form method="post" enctype="multipart/form-data" class="booking-form">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+          <label>{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<span class="field-error">{{ field.errors.0 }}</span>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-gold-full">Save Car →</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}{{ car.name }}{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <a href="javascript:history.back()" class="back-link">← Back</a>
+    <div class="car-detail-grid">
+      <div class="car-detail-image-wrap">
+        {% if car.image %}
+          <img src="{{ car.image.url }}" alt="{{ car.name }}" class="car-detail-image"/>
+        {% else %}
+          <div class="car-detail-placeholder">🚗</div>
+        {% endif %}
+      </div>
+      <div class="car-detail-info">
+        <p class="car-category-label">{{ car.category.seat_type }} Seater</p>
+        <h1>{{ car.name }}</h1>
+        {% if car.price_per_day %}
+          <div class="price-badge">₹{{ car.price_per_day }} <span>/day</span></div>
+        {% endif %}
+        <div class="car-specs">
+          {% if car.fuel_type %}<div class="spec"><span>⛽ Fuel</span><strong>{{ car.fuel_type }}</strong></div>{% endif %}
+          {% if car.transmission %}<div class="spec"><span>⚙️ Transmission</span><strong>{{ car.transmission }}</strong></div>{% endif %}
+          <div class="spec"><span>💺 Seats</span><strong>{{ car.category.seat_type }}</strong></div>
+        </div>
+        {% if car.description %}
+          <p class="car-desc">{{ car.description }}</p>
+        {% endif %}
+        {% if user.is_authenticated %}
+          <a href="{% url 'booking_type' car.id %}" class="btn-gold-large">Book Now →</a>
+        {% else %}
+          <a href="{% url 'send_otp' %}" class="btn-gold-large">Login to Book →</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Choose Category{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="page-header">
+      <h1>Select Your <span class="gold">Category</span></h1>
+      <p>Choose the seating capacity that suits your needs</p>
+    </div>
+    <div class="category-cards large">
+      {% for category in categories %}
+      <a href="{% url 'car_list' category.id %}" class="category-card-large">
+        <div class="cat-seat-badge">{{ category.seat_type }} 🪑</div>
+        <h2>{{ category.seat_type }} Seater</h2>
+        <p>{{ category.description|default:"Comfortable vehicles for your journey" }}</p>
+        <div class="cat-count">{{ category.cars.count }} car{{ category.cars.count|pluralize }} available</div>
+        <span class="btn-gold">Browse Cars →</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

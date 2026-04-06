@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+<section class="booking-section">
+  <div class="container">
+    <div class="booking-card payment-card">
+      <div class="payment-icon">💳</div>
+      <h2>Advance <span class="gold">Payment</span></h2>
+      <p>Complete your booking by paying the advance amount</p>
+      <div class="payment-amount">
+        <span>₹100</span>
+        <small>Advance booking fee</small>
+      </div>
+      <div class="payment-info">
+        <p>🔒 Secure simulated payment</p>
+        <p>Your booking will be confirmed instantly after payment.</p>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn-gold-full pay-btn">Pay ₹100 Now →</button>
+      </form>
+      <p class="payment-note">By paying, you confirm all booking details are correct.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

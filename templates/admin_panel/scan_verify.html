@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Verify Booking{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:500px">
+    <a href="{% url 'admin_scan' %}" class="back-link">← Scan Again</a>
+    <h1>Booking <span class="gold">Verified</span></h1>
+
+    <!-- Status Banner -->
+    <div class="status-banner
+      {% if booking.status == 'approved' %}approved-banner
+      {% elif booking.status == 'taken' %}pending-banner
+      {% elif booking.status == 'returned' %}approved-banner
+      {% else %}rejected-banner{% endif %}">
+      Current Status: <strong>{{ booking.status|title }}</strong>
+    </div>
+
+    <!-- Booking Details -->
+    <div class="booking-card" style="margin-top:20px">
+      <div class="booking-summary">
+        <div class="summary-row"><span>Booking ID</span><strong>#{{ booking.id }}</strong></div>
+        <div class="summary-row"><span>Customer</span><strong>{{ booking.name }}</strong></div>
+        <div class="summary-row"><span>Phone</span><strong>{{ booking.phone }}</strong></div>
+        <div class="summary-row"><span>Car</span><strong>{{ booking.car.name }}</strong></div>
+        <div class="summary-row"><span>Type</span><strong>{{ booking.get_booking_type_display }}</strong></div>
+        <div class="summary-row"><span>From</span><strong>{{ booking.from_date }}</strong></div>
+        <div class="summary-row"><span>To</span><strong>{{ booking.to_date }}</strong></div>
+        <div class="summary-row"><span>Location</span><strong>{{ booking.location }}</strong></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <form method="post" action="{% url 'admin_scan_action' booking.qr_token %}" style="margin-top:24px">
+        {% csrf_token %}
+
+        {% if booking.status == 'approved' %}
+          <p style="color:var(--grey-light); font-size:0.9rem; margin-bottom:16px">
+            Customer is picking up the car. Confirm handover:
+          </p>
+          <button type="submit" name="action" value="taken" class="btn-gold-full" style="font-size:1.1rem">
+            ✅ Confirm Car TAKEN
+          </button>
+
+        {% elif booking.status == 'taken' %}
+          <p style="color:var(--grey-light); font-size:0.9rem; margin-bottom:16px">
+            Customer is returning the car. Confirm return:
+          </p>
+          <button type="submit" name="action" value="returned" class="btn-gold-full" style="font-size:1.1rem; background:#4caf50">
+            🔁 Confirm Car RETURNED
+          </button>
+
+        {% elif booking.status == 'returned' %}
+          <div class="status-banner approved-banner">
+            ✅ This booking is fully complete. Car has been returned.
+          </div>
+
+        {% else %}
+          <div class="status-banner rejected-banner">
+            ⚠️ This booking is {{ booking.status|title }}. No action available.
+          </div>
+        {% endif %}
+
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

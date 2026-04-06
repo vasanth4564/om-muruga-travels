@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Booking Type{% endblock %}
+{% block content %}
+<section class="booking-section">
+  <div class="container">
+    <div class="booking-progress">
+      <div class="step active">1</div><div class="step-line"></div>
+      <div class="step">2</div><div class="step-line"></div>
+      <div class="step">3</div><div class="step-line"></div>
+      <div class="step">4</div>
+    </div>
+    <div class="booking-card">
+      <h2>Select <span class="gold">Booking Type</span></h2>
+      <p>Booking: <strong>{{ car.name }}</strong></p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="booking-type-grid">
+          <label class="booking-type-option">
+            <input type="radio" name="booking_type" value="self_driving" required>
+            <div class="type-card">
+              <span class="type-icon">🚗</span>
+              <h3>Self Driving</h3>
+              <p>Drive the car yourself at your own pace</p>
+            </div>
+          </label>
+          <label class="booking-type-option">
+            <input type="radio" name="booking_type" value="rental" required>
+            <div class="type-card">
+              <span class="type-icon">👨‍✈️</span>
+              <h3>Rental</h3>
+              <p>Relax while our experienced driver takes you</p>
+            </div>
+          </label>
+        </div>
+        <button type="submit" class="btn-gold-full">Continue →</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

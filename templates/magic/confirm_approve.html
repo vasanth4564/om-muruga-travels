@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Approval{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card" style="max-width:520px">
+
+    <div style="text-align:center; margin-bottom:24px">
+      <div style="font-size:3.5rem; margin-bottom:12px">✅</div>
+      <h2>Confirm <span class="gold">Approval</span></h2>
+      <p style="color:var(--grey-light)">
+        Review booking details before approving
+      </p>
+    </div>
+
+    <!-- Booking Summary -->
+    <div class="booking-summary">
+      <div class="summary-row">
+        <span>Booking ID</span>
+        <strong>#{{ booking.id }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Customer</span>
+        <strong>{{ booking.name }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Phone</span>
+        <strong>{{ booking.phone }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Car</span>
+        <strong>{{ booking.car.name }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Type</span>
+        <strong>{{ booking.get_booking_type_display }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>From</span>
+        <strong>{{ booking.from_date }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>To</span>
+        <strong>{{ booking.to_date }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Location</span>
+        <strong>{{ booking.location }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Advance Paid</span>
+        <strong class="gold">✅ ₹{{ booking.advance_amount }}</strong>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div style="margin: 20px 0">
+      <p style="color:var(--grey-light); font-size:0.85rem; margin-bottom:12px">
+        📎 Documents:
+      </p>
+      <div style="display:flex; gap:12px">
+        <a href="{{ booking.aadhar_image.url }}" target="_blank">
+          <img src="{{ booking.aadhar_image.url }}"
+               style="width:100px; height:75px; object-fit:cover; border-radius:8px; border:1px solid var(--gold)"/>
+          <p style="font-size:0.75rem; color:var(--grey); margin-top:4px; text-align:center">Aadhar</p>
+        </a>
+        <a href="{{ booking.license_image.url }}" target="_blank">
+          <img src="{{ booking.license_image.url }}"
+               style="width:100px; height:75px; object-fit:cover; border-radius:8px; border:1px solid var(--gold)"/>
+          <p style="font-size:0.75rem; color:var(--grey); margin-top:4px; text-align:center">License</p>
+        </a>
+      </div>
+    </div>
+
+    <!-- Confirm Buttons -->
+    <form method="post">
+      {% csrf_token %}
+      <p style="color:var(--grey-light); font-size:0.9rem; margin-bottom:16px; text-align:center">
+        Are you sure you want to <strong style="color:#4caf50">APPROVE</strong> this booking?
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+        <button
+          type="submit"
+          name="confirm"
+          value="yes"
+          class="btn-gold-full"
+          style="background:#4caf50"
+        >
+          ✅ Yes, Approve
+        </button>
+        <button
+          type="submit"
+          name="confirm"
+          value="no"
+          class="btn-gold-full"
+          style="background:var(--dark-4); color:var(--white)"
+        >
+          ← Go Back
+        </button>
+      </div>
+    </form>
+
+  </div>
+</section>
+{% endblock %}

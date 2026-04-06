@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Admin Verification{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+
+    <!-- Header -->
+    <div class="auth-header">
+      <div style="font-size:3rem; margin-bottom:12px">🔐</div>
+      <h2>Admin <span class="gold">Verification</span></h2>
+      <p>Enter your admin credentials to continue</p>
+    </div>
+
+    <!-- Error -->
+    {% if error %}
+    <div class="form-error" style="margin-bottom:20px">
+      🚫 {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Login Form -->
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next_url }}"/>
+
+      <div class="form-group">
+        <label>Admin Phone Number</label>
+        <input
+          type="text"
+          name="phone"
+          class="form-input"
+          placeholder="Enter admin phone"
+          required
+          autofocus
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input
+          type="password"
+          name="password"
+          class="form-input"
+          placeholder="Enter admin password"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn-gold-full">
+        Verify & Continue →
+      </button>
+    </form>
+
+    <p class="auth-note" style="margin-top:16px">
+      🔒 This page is only for admin use.
+      Normal users cannot proceed without admin credentials.
+    </p>
+
+  </div>
+</section>
+{% endblock %}

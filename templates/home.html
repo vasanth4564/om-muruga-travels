@@ -1,0 +1,114 @@
+<!-- templates/home.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Om Muruga Travels — Premium Car Rentals{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-tagline">PREMIUM TRAVEL EXPERIENCE</p>
+    <h1 class="hero-title">Journey in <span class="gold">Luxury</span><br>Drive in <span class="gold">Style</span></h1>
+    <p class="hero-subtitle">Choose from our fleet of premium 5 & 7 seater vehicles for self-drive or rental.</p>
+    <div class="hero-actions">
+      <a href="{% url 'categories' %}" class="btn-gold-large">Book Now</a>
+      <a href="{% url 'about' %}" class="btn-outline-large">Learn More</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">WHY CHOOSE US</p>
+      <h2>The <span class="gold">Om Muruga</span> Experience</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>Fully Insured</h3>
+        <p>All vehicles come with comprehensive insurance coverage for your peace of mind.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant Confirmation</h3>
+        <p>Get your booking confirmed instantly with our streamlined booking process.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🚗</div>
+        <h3>Premium Fleet</h3>
+        <p>Choose from our well-maintained fleet of 5 and 7 seater luxury vehicles.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📞</div>
+        <h3>24/7 Support</h3>
+        <p>Our customer support team is available round the clock to assist you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Cars Preview Section -->
+<section class="cars-preview-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">OUR FLEET</p>
+      <h2>Choose Your <span class="gold">Ride</span></h2>
+    </div>
+    <div class="category-cards">
+      {% for category in categories %}
+      <a href="{% url 'car_list' category.id %}" class="category-card">
+        <div class="category-badge">{{ category.seat_type }} Seater</div>
+        <h3>{{ category.name }}</h3>
+        <p>{{ category.description|default:"Premium vehicles for your journey" }}</p>
+        <span class="category-cta">Explore →</span>
+      </a>
+      {% empty %}
+      <div class="category-card">
+        <h3>5 Seater</h3>
+        <p>Comfortable sedans and hatchbacks for small groups.</p>
+      </div>
+      <div class="category-card">
+        <h3>7 Seater</h3>
+        <p>Spacious SUVs and MUVs for families and larger groups.</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="center-action">
+      <a href="{% url 'categories' %}" class="btn-gold-large">View All Cars</a>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <h2 class="stat-number gold">500+</h2>
+        <p>Happy Customers</p>
+      </div>
+      <div class="stat-item">
+        <h2 class="stat-number gold">20+</h2>
+        <p>Premium Cars</p>
+      </div>
+      <div class="stat-item">
+        <h2 class="stat-number gold">5+</h2>
+        <p>Years Experience</p>
+      </div>
+      <div class="stat-item">
+        <h2 class="stat-number gold">24/7</h2>
+        <p>Customer Support</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

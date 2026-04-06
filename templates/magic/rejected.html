@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Booking Rejected{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card" style="text-align:center; max-width:500px">
+    <div style="font-size:4rem; margin-bottom:16px">❌</div>
+    <h2>Booking <span class="gold">Rejected</span></h2>
+    <p style="color:var(--grey-light); margin: 16px 0">
+      Booking #{{ booking.id }} for <strong>{{ booking.name }}</strong> has been rejected.
+    </p>
+
+    <div class="booking-summary" style="text-align:left; margin: 24px 0">
+      <div class="summary-row"><span>Car</span><strong>{{ booking.car.name }}</strong></div>
+      <div class="summary-row"><span>From</span><strong>{{ booking.from_date }}</strong></div>
+      <div class="summary-row"><span>To</span><strong>{{ booking.to_date }}</strong></div>
+      <div class="summary-row"><span>Phone</span><strong>{{ booking.phone }}</strong></div>
+    </div>
+
+    <p style="color:var(--grey-light); font-size:0.9rem; margin-bottom:20px">
+      Notify the customer about rejection:
+    </p>
+    <a href="{{ whatsapp_url }}" target="_blank" class="btn-whatsapp btn-whatsapp-red" style="display:inline-flex; justify-content:center; width:100%">
+      📲 Notify {{ booking.name }}
+    </a>
+  </div>
+</section>
+{% endblock %}

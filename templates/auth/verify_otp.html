@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Verify OTP{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h2>Verify OTP</h2>
+      <p>OTP sent to <strong>{{ phone }}</strong></p>
+    </div>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Enter OTP</label>
+        {{ form.otp }}
+        {% if form.otp.errors %}
+          <span class="field-error">{{ form.otp.errors.0 }}</span>
+        {% endif %}
+      </div>
+      <button type="submit" class="btn-gold-full">Verify →</button>
+    </form>
+    <a href="{% url 'send_otp' %}" class="auth-back">← Change Number</a>
+  </div>
+</section>
+{% endblock %}

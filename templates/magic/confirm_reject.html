@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Rejection{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card" style="max-width:520px">
+
+    <div style="text-align:center; margin-bottom:24px">
+      <div style="font-size:3.5rem; margin-bottom:12px">❌</div>
+      <h2>Confirm <span class="gold">Rejection</span></h2>
+      <p style="color:var(--grey-light)">
+        Review booking details before rejecting
+      </p>
+    </div>
+
+    <!-- Booking Summary -->
+    <div class="booking-summary">
+      <div class="summary-row">
+        <span>Booking ID</span>
+        <strong>#{{ booking.id }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Customer</span>
+        <strong>{{ booking.name }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Phone</span>
+        <strong>{{ booking.phone }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Car</span>
+        <strong>{{ booking.car.name }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>From</span>
+        <strong>{{ booking.from_date }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>To</span>
+        <strong>{{ booking.to_date }}</strong>
+      </div>
+    </div>
+
+    <!-- Confirm Buttons -->
+    <form method="post" style="margin-top:24px">
+      {% csrf_token %}
+      <p style="color:var(--grey-light); font-size:0.9rem; margin-bottom:16px; text-align:center">
+        Are you sure you want to <strong style="color:#f44336">REJECT</strong> this booking?
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+        <button
+          type="submit"
+          name="confirm"
+          value="yes"
+          class="btn-gold-full"
+          style="background:#f44336"
+        >
+          ❌ Yes, Reject
+        </button>
+        <button
+          type="submit"
+          name="confirm"
+          value="no"
+          class="btn-gold-full"
+          style="background:var(--dark-4); color:var(--white)"
+        >
+          ← Go Back
+        </button>
+      </div>
+    </form>
+
+  </div>
+</section>
+{% endblock %}

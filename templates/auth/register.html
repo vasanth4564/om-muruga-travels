@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h2>Complete Registration</h2>
+      <p>Phone verified: <strong>{{ phone }}</strong></p>
+    </div>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Full Name *</label>
+        {{ form.name }}
+        {% if form.name.errors %}<span class="field-error">{{ form.name.errors.0 }}</span>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Email (optional)</label>
+        {{ form.email }}
+      </div>
+      <button type="submit" class="btn-gold-full">Create Account →</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }} Cars{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="page-header">
+      <a href="{% url 'categories' %}" class="back-link">← Back</a>
+      <h1>{{ category.seat_type }} Seater <span class="gold">Cars</span></h1>
+    </div>
+    <div class="cars-grid">
+      {% for car in cars %}
+      <a href="{% url 'car_detail' car.id %}" class="car-card">
+        {% if car.image %}
+          <img src="{{ car.image.url }}" alt="{{ car.name }}" class="car-card-image"/>
+        {% else %}
+          <div class="car-card-placeholder">🚗</div>
+        {% endif %}
+        <div class="car-card-info">
+          <h3>{{ car.name }}</h3>
+          {% if car.price_per_day %}
+            <p class="car-price">₹{{ car.price_per_day }}<span>/day</span></p>
+          {% endif %}
+          <span class="view-btn">View Details →</span>
+        </div>
+      </a>
+      {% empty %}
+      <p class="no-cars">No cars available in this category right now.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
