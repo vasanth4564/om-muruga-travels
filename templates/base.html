@@ -29,7 +29,17 @@
         {% if user.is_admin %}
           <a href="{% url 'admin_dashboard' %}" class="nav-link gold">Admin</a>
         {% endif %}
-        <a href="{% url 'logout' %}" class="nav-btn btn-outline">Logout</a>
+        <!-- User Dropdown -->
+        <div class="nav-user-dropdown">
+          <button class="nav-user-btn" id="userDropdownBtn">👤 {{ user.name }}</button>
+          <div class="dropdown-menu" id="userDropdownMenu">
+            <button class="dropdown-item" id="logoutBtn">🚪 Logout</button>
+          </div>
+        </div>
+        <!-- Hidden logout form for POST request -->
+        <form id="logoutForm" method="POST" action="{% url 'logout' %}" style="display: none;">
+          {% csrf_token %}
+        </form>
       {% else %}
         <a href="{% url 'send_otp' %}" class="nav-btn btn-gold">Login</a>
       {% endif %}

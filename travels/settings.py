@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import os
 
@@ -6,7 +7,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY
 SECRET_KEY = 'django-insecure-change-this-key'
 
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
@@ -80,6 +81,7 @@ USE_TZ = True
 # STATIC FILES (IMPORTANT)
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_DIRS = [BASE_DIR / 'static']
 
 # 🔥 IMPORTANT: SAFE version (no crash)
 # later you can enable compressed version
@@ -102,3 +104,10 @@ AUTH_USER_MODEL = 'booking.User'
 # OPTIONAL SETTINGS (keep if you use them)
 OTP_EXPIRY_MINUTES = 10
 WHATSAPP_ADMIN_NUMBER = '918056786337'
+
+# FREE MAPPING SERVICES (No API Keys Required)
+# Using OpenStreetMap, Leaflet.js, and OSRM for completely free routing
+# OSRM API: https://router.project-osrm.org/
+# Nominatim API: https://nominatim.openstreetmap.org/ (for reverse geocoding)
+OSRM_API_URL = 'https://router.project-osrm.org/route/v1/driving'
+NOMINATIM_API_URL = 'https://nominatim.openstreetmap.org/reverse'

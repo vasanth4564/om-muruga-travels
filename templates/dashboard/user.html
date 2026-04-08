@@ -5,35 +5,90 @@
   <div class="container">
     <div class="page-header">
       <h1>My <span class="gold">Bookings</span></h1>
-      <a href="{% url 'categories' %}" class="btn-gold">+ New Booking</a>
+      <div style="display:flex; gap:10px">
+        <a href="{% url 'categories' %}" class="btn-gold">🚗 New Car Booking</a>
+        <a href="{% url 'cab_booking' %}" class="btn-gold" style="background:#2196F3">🚖 New Cab Booking</a>
+      </div>
     </div>
-    {% if bookings %}
-    <div class="bookings-table-wrap">
-      <table class="bookings-table">
-        <thead>
-          <tr>
-            <th>#</th><th>Car</th><th>Type</th><th>From</th><th>To</th><th>Status</th><th>Paid</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for b in bookings %}
-          <tr>
-            <td>{{ b.id }}</td>
-            <td>{{ b.car.name }}</td>
-            <td>{{ b.get_booking_type_display }}</td>
-            <td>{{ b.from_date }}</td>
-            <td>{{ b.to_date }}</td>
-            <td><span class="status-badge {{ b.status }}">{{ b.status|title }}</span></td>
-            <td>{% if b.payment_done %}✅{% else %}❌{% endif %}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+
+    {% if all_bookings %}
+    
+    <!-- Car Bookings Section -->
+    {% if car_bookings %}
+    <div style="margin-bottom: 40px">
+      <h2 style="color: #c9a84c; margin-bottom: 20px">🚗 Car Bookings ({{ car_bookings.count }})</h2>
+      <div class="bookings-table-wrap">
+        <table class="bookings-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Car</th><th>Type</th><th>From</th><th>To</th><th>Status</th><th>Paid</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in car_bookings %}
+            <tr>
+              <td>{{ b.id }}</td>
+              <td>{{ b.car.name }}</td>
+              <td>{{ b.get_booking_type_display }}</td>
+              <td>{{ b.from_date }}</td>
+              <td>{{ b.to_date }}</td>
+              <td><span class="status-badge {{ b.status }}">
+                {% if b.status == 'cancelled' %}CANCELLED{% elif b.status == 'pending' %}PENDING{% elif b.status == 'approved' %}APPROVED{% elif b.status == 'rejected' %}REJECTED{% elif b.status == 'taken' %}TAKEN{% elif b.status == 'returned' %}RETURNED{% else %}{{ b.status|upper }}{% endif %}
+              </span></td>
+              <td>{% if b.payment_done %}✅{% else %}❌{% endif %}</td>
+              <td>
+                {% if b.status != 'cancelled' %}
+                  <button class="btn-cancel-booking" data-booking-id="{{ b.id }}" data-booking-type="car">Cancel</button>
+                {% else %}
+                  <span style="color: #999; font-size: 12px;">Cancelled</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
+    {% endif %}
+
+    <!-- Cab Bookings Section -->
+    {% if cab_bookings %}
+    <div style="margin-bottom: 40px">
+      <h2 style="color: #2196F3; margin-bottom: 20px">🚖 Cab Bookings ({{ cab_bookings.count }})</h2>
+      <div class="bookings-table-wrap">
+        <table class="bookings-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Pickup</th><th>Drop</th><th>Date</th><th>Fare</th><th>Status</th><th>Paid</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in cab_bookings %}
+            <tr>
+              <td>{{ b.id }}</td>
+              <td>{{ b.pickup_location }}</td>
+              <td>{{ b.dropoff_location }}</td>
+              <td>{{ b.travel_date }}</td>
+              <td>₹{{ b.total_fare }}</td>
+              <td><span class="status-badge {{ b.status }}">
+                {% if b.status == 'cancelled' %}CANCELLED{% elif b.status == 'pending' %}PENDING{% elif b.status == 'approved' %}APPROVED{% elif b.status == 'rejected' %}REJECTED{% elif b.status == 'completed' %}COMPLETED{% elif b.status == 'verified' %}VERIFIED{% else %}{{ b.status|upper }}{% endif %}
+              </span></td>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
     {% else %}
     <div class="empty-state">
       <p>You have no bookings yet.</p>
-      <a href="{% url 'categories' %}" class="btn-gold">Book Your First Car →</a>
+      <div style="display:flex; gap:10px; justify-content:center">
+        <a href="{% url 'categories' %}" class="btn-gold">Book a Car →</a>
+        <a href="{% url 'cab_booking' %}" class="btn-gold" style="background:#2196F3">Book a Cab →</a>
+      </div>
     </div>
     {% endif %}
   </div>

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Cab Booking{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card" style="max-width:520px">
+
+    <div style="text-align:center; margin-bottom:24px">
+      <div style="font-size:3.5rem; margin-bottom:12px">🚖</div>
+      <h2>Confirm <span class="gold">Cab Booking</span></h2>
+      <p style="color:var(--grey-light)">
+        Review booking details before approving
+      </p>
+    </div>
+
+    <!-- Booking Summary -->
+    <div class="booking-summary">
+      <div class="summary-row">
+        <span>Booking ID</span>
+        <strong>#{{ booking.id }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Customer</span>
+        <strong>{{ booking.name }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Phone</span>
+        <strong>{{ booking.phone }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Travel Date</span>
+        <strong>{{ booking.travel_date }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Pickup Location</span>
+        <strong>{{ booking.pickup_location }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Drop Location</span>
+        <strong>{{ booking.dropoff_location }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Distance</span>
+        <strong>{{ booking.distance_km }} km</strong>
+      </div>
+      <div class="summary-row">
+        <span>Total Fare</span>
+        <strong class="gold">₹{{ booking.total_fare }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Advance Paid</span>
+        <strong class="gold">✅ ₹{{ booking.advance_amount }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Remaining to Collect</span>
+        <strong style="color:#ff9800">₹{{ remaining_fare }}</strong>
+      </div>
+    </div>
+
+    <!-- Approve/Reject Buttons -->
+    <form method="post">
+      {% csrf_token %}
+      <p style="color:var(--grey-light); font-size:0.9rem; margin-bottom:16px; text-align:center">
+        What would you like to do with this booking?
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+        <button
+          type="submit"
+          name="action"
+          value="approve"
+          class="btn-gold-full"
+          style="background:#4caf50"
+        >
+          ✅ Approve
+        </button>
+        <button
+          type="submit"
+          name="action"
+          value="reject"
+          class="btn-gold-full"
+          style="background:#f44336; color:white"
+        >
+          ❌ Reject
+        </button>
+      </div>
+    </form>
+
+  </div>
+</section>
+{% endblock %}

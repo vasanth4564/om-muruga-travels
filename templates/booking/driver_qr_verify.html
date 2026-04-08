@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify Booking - Om Muruga Travels{% endblock %}
+
+{% block styles %}
+<style>
+    .verify-container {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        min-height: 100vh;
+        padding: 60px 20px;
+        color: white;
+    }
+
+    .verify-card {
+        max-width: 600px;
+        margin: 0 auto;
+        background: rgba(11, 11, 11, 0.95);
+        border: 2px solid #c9a84c;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .verify-header {
+        background: linear-gradient(135deg, #c9a84c 0%, #a68a3a 100%);
+        padding: 30px;
+        text-align: center;
+        color: #111;
+    }
+
+    .verify-header h1 {
+        font-size: 28px;
+        margin: 0;
+        font-weight: bold;
+    }
+
+    .booking-id {
+        font-size: 13px;
+        opacity: 0.7;
+        margin-top: 8px;
+    }
+
+    .verify-content {
+        padding: 40px 30px;
+    }
+
+    .detail-section {
+        margin-bottom: 25px;
+    }
+
+    .detail-label {
+        font-size: 12px;
+        color: #aaa;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .detail-value {
+        font-size: 18px;
+        color: #fff;
+        font-weight: 500;
+    }
+
+    .location-item {
+        background: rgba(201, 168, 76, 0.05);
+        border-left: 4px solid #c9a84c;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+    }
+
+    .location-icon {
+        color: #c9a84c;
+        margin-right: 8px;
+        font-size: 18px;
+    }
+
+    .map-link {
+        color: #c9a84c;
+        text-decoration: none;
+        font-size: 13px;
+        display: inline-block;
+        margin-top: 8px;
+    }
+
+    .map-link:hover {
+        text-decoration: underline;
+        color: #e0c061;
+    }
+
+    .fare-breakdown {
+        background: rgba(201, 168, 76, 0.1);
+        padding: 20px;
+        border-radius: 8px;
+        margin: 30px 0;
+        border: 1px solid rgba(201, 168, 76, 0.3);
+    }
+
+    .fare-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-size: 14px;
+    }
+
+    .fare-row:last-child {
+        margin-bottom: 0;
+        padding-top: 12px;
+        border-top: 1px solid rgba(201, 168, 76, 0.3);
+        font-weight: bold;
+        color: #c9a84c;
+    }
+
+    .fare-label {
+        color: #aaa;
+    }
+
+    .fare-amount {
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .warning-box {
+        background: rgba(255, 152, 0, 0.1);
+        border-left: 4px solid #ff9800;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 4px;
+        color: #ff9800;
+        font-size: 13px;
+    }
+
+    .action-section {
+        margin-top: 30px;
+        text-align: center;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+        flex-direction: column;
+    }
+
+    .btn-start, .btn-cancel {
+        padding: 16px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-start {
+        background: #4CAF50;
+        color: white;
+    }
+
+    .btn-start:hover {
+        background: #45a049;
+        transform: translateY(-2px);
+    }
+
+    .btn-cancel {
+        background: #333;
+        color: #999;
+        border: 2px solid #666;
+    }
+
+    .btn-cancel:hover {
+        background: #444;
+        color: #aaa;
+    }
+
+    .customer-name {
+        font-size: 16px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: rgba(201, 168, 76, 0.05);
+        border-radius: 8px;
+        border-left: 4px solid #c9a84c;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="verify-container">
+    <div class="verify-card">
+        <div class="verify-header">
+            <h1>📋 Verify Booking</h1>
+            <div class="booking-id">Booking #{{ booking.id }}</div>
+        </div>
+
+        <div class="verify-content">
+            <!-- Customer Info -->
+            <div class="customer-name">
+                <div class="detail-label">👤 Customer Name</div>
+                <div class="detail-value">{{ booking.name }}</div>
+            </div>
+
+            <!-- Contact -->
+            <div class="detail-section">
+                <div class="detail-label">📞 Contact Number</div>
+                <div class="detail-value">{{ booking.phone }}</div>
+            </div>
+
+            <!-- Travel Date -->
+            <div class="detail-section">
+                <div class="detail-label">📅 Travel Date</div>
+                <div class="detail-value">{{ booking.travel_date|date:"d M, Y" }}</div>
+            </div>
+
+            <!-- Pickup Location -->
+            <div class="detail-section">
+                <div class="detail-label">🚩 Pickup Location</div>
+                <div class="location-item">
+                    <span class="location-icon">📍</span>
+                    <strong>{{ booking.pickup_location }}</strong>
+                    <br>
+                    <a href="{{ booking.pickup_map_url }}" target="_blank" class="map-link">
+                        📍 View on Map
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dropoff Location -->
+            <div class="detail-section">
+                <div class="detail-label">🏁 Dropoff Location</div>
+                <div class="location-item">
+                    <span class="location-icon">📍</span>
+                    <strong>{{ booking.dropoff_location }}</strong>
+                    <br>
+                    <a href="{{ booking.dropoff_map_url }}" target="_blank" class="map-link">
+                        📍 View on Map
+                    </a>
+                </div>
+            </div>
+
+            <!-- Distance and Fare -->
+            <div class="fare-breakdown">
+                <div class="fare-row">
+                    <span class="fare-label">Distance</span>
+                    <span class="fare-amount">{{ booking.distance_km }} km @ ₹13/km</span>
+                </div>
+                <div class="fare-row">
+                    <span class="fare-label">Advance Paid by Customer</span>
+                    <span class="fare-amount">₹{{ booking.advance_amount }}</span>
+                </div>
+                <div class="fare-row">
+                    <span class="fare-label">Remaining to Collect</span>
+                    <span class="fare-amount">₹{{ remaining_fare }}</span>
+                </div>
+                <div class="fare-row" style="color: #4CAF50;">
+                    <span class="fare-label">Total Fare</span>
+                    <span class="fare-amount">₹{{ booking.total_fare }}</span>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                ⚠️ <strong>Before starting the ride:</strong><br>
+                • Verify all booking details match<br>
+                • Confirm pickup location with customer<br>
+                • Check that you have the correct vehicle
+            </div>
+
+            <!-- Action -->
+            <div class="action-section">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="button-group">
+                        <button type="submit" class="btn-start">✅ All Details Correct - Start Ride</button>
+                        <a href="{% url 'driver_qr_scan' %}" class="btn-cancel">⬅️ Scan Different QR</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

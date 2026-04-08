@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Cab Booking Approved{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card" style="text-align:center; max-width:520px">
+    <div style="font-size:4rem; margin-bottom:16px">✅</div>
+    <h2>Cab Booking <span class="gold">Approved!</span></h2>
+    <p style="color:var(--grey-light); margin: 16px 0">
+      Booking #{{ booking.id }} for <strong>{{ booking.name }}</strong> has been approved.
+    </p>
+
+    <div class="booking-summary" style="text-align:left; margin: 24px 0">
+      <div class="summary-row"><span>Customer</span><strong>{{ booking.name }}</strong></div>
+      <div class="summary-row"><span>Pickup</span><strong>{{ booking.pickup_location }}</strong></div>
+      <div class="summary-row"><span>Drop</span><strong>{{ booking.dropoff_location }}</strong></div>
+      <div class="summary-row"><span>Distance</span><strong>{{ booking.distance_km }} km</strong></div>
+      <div class="summary-row"><span>Total Fare</span><strong class="gold">₹{{ booking.total_fare }}</strong></div>
+    </div>
+
+    {% if booking.qr_code_image %}
+    <div style="margin: 20px 0">
+      <p style="color:var(--grey-light); font-size:0.9rem; margin-bottom:12px">🚖 QR Code Generated:</p>
+      <img src="{{ booking.qr_code_image.url }}" style="width:180px; border-radius:12px; margin: 0 auto"/>
+    </div>
+    {% endif %}
+
+    <p style="color:var(--grey-light); font-size:0.9rem; margin-bottom:20px">
+      Now send the booking confirmation to the customer on WhatsApp:
+    </p>
+    <a href="{{ whatsapp_url }}" target="_blank" class="btn-whatsapp" style="display:inline-flex; justify-content:center; width:100%">
+      📲 Send Confirmation to {{ booking.name }}
+    </a>
+  </div>
+</section>
+{% endblock %}

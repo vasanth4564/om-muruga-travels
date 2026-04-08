@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ride Already Started - Om Muruga Travels{% endblock %}
+
+{% block styles %}
+<style>
+    .verified-container {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        min-height: 100vh;
+        padding: 40px 20px;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .verified-card {
+        max-width: 550px;
+        width: 100%;
+        background: rgba(11, 11, 11, 0.98);
+        border: 1px solid rgba(255, 152, 0, 0.2);
+        border-radius: 16px;
+        padding: 50px 40px;
+        text-align: center;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .verified-icon {
+        font-size: 64px;
+        margin-bottom: 24px;
+    }
+
+    .verified-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #ff9800;
+        margin-bottom: 16px;
+        letter-spacing: -0.5px;
+    }
+
+    .verified-message {
+        color: #999;
+        margin-bottom: 32px;
+        line-height: 1.7;
+        font-size: 15px;
+    }
+
+    .verified-details {
+        background: rgba(255, 152, 0, 0.08);
+        border: 1px solid rgba(255, 152, 0, 0.3);
+        border-radius: 10px;
+        padding: 24px;
+        margin: 30px 0;
+        text-align: left;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        font-size: 14px;
+    }
+
+    .detail-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .detail-label {
+        color: #888;
+        font-weight: 500;
+    }
+
+    .detail-value {
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .info-box {
+        background: rgba(76, 175, 80, 0.08);
+        border-left: 4px solid #4CAF50;
+        padding: 16px 18px;
+        border-radius: 8px;
+        margin: 25px 0;
+        font-size: 13px;
+        color: #66bb6a;
+        text-align: left;
+        line-height: 1.7;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 35px;
+        flex-direction: column;
+    }
+
+    .btn-back, .btn-new {
+        padding: 15px 28px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-back {
+        background: rgba(60, 60, 60, 0.8);
+        color: #bbb;
+        border: 2px solid #555;
+    }
+
+    .btn-back:hover {
+        background: rgba(80, 80, 80, 0.9);
+        color: #ddd;
+        border-color: #777;
+        transform: translateY(-2px);
+    }
+
+    .btn-new {
+        background: linear-gradient(135deg, #c9a84c 0%, #b39839 100%);
+        color: #111;
+        box-shadow: 0 4px 15px rgba(201, 168, 76, 0.2);
+    }
+
+    .btn-new:hover {
+        background: linear-gradient(135deg, #e0c061 0%, #d9b850 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(201, 168, 76, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="verified-container">
+    <div class="verified-card">
+        <div class="verified-icon">⚠️</div>
+        <div class="verified-title">Ride Already Started</div>
+        <div class="verified-message">
+            This booking has already been verified and the ride is in progress.
+        </div>
+
+        <div class="verified-details">
+            <div class="detail-row">
+                <span class="detail-label">Booking Code</span>
+                <span class="detail-value">{{ booking.booking_code }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Customer</span>
+                <span class="detail-value">{{ booking.name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Verified At</span>
+                <span class="detail-value">{{ booking.verified_at|date:"H:i:s" }}</span>
+            </div>
+        </div>
+
+        <div class="info-box">
+            ✅ This booking has been successfully verified. The ride is now active. Complete the journey and update the status in the admin panel when done.
+        </div>
+
+        <div class="button-group">
+            <a href="{% url 'driver_verify_booking' %}" class="btn-new">🚗 Verify Another Booking</a>
+            <a href="{% url 'home' %}" class="btn-back">⬅️ Go Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

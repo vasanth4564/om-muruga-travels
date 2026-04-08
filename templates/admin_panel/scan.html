@@ -94,14 +94,14 @@
         <!-- Manual Input -->
         <div class="manual-section">
           <p style="color:var(--grey-light); font-size:0.85rem; margin-bottom:12px">
-            Camera work agalaya? Token manually enter pannunga:
+            Camera work illa? Enter booking ID or verification link:
           </p>
           <div style="display:flex; gap:8px">
             <input
               type="text"
               id="manual-token"
               class="form-input"
-              placeholder="QR token paste pannunga"
+              placeholder="Booking ID (e.g. 17) or full token paste"
             />
             <button
               onclick="goToToken()"
@@ -216,7 +216,7 @@
         }
 
         setTimeout(() => {
-          window.location.href = '/admin-panel/scan/verify/' + token + '/';
+          window.location.href = '/admin-panel/scan/verify/' + encodeURIComponent(token) + '/';
         }, 800);
         return;
       }
@@ -233,15 +233,64 @@
 
     let token = input;
 
-    // Handle full URL paste
+    // If it's just a number, treat it as booking ID
+    if (/^\d+$/.test(input)) {
+      const bookingId = input;
+      fetch(`/api/booking/${bookingId}/token/`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.token && data.token.length >= 32) {
+            window.location.href = '/admin-panel/scan/verify/' + encodeURIComponent(data.token) + '/';
+          } else {
+            alert('❌ Booking not found or token not generated yet. Approve the booking first.');
+          }
+        })
+        .catch(err => {
+          console.error('Error:', err);
+          alert('❌ Could not fetch booking token. Try again.');
+        });
+      return;
+    }
+
+    // Handle various URL formats
     if (input.includes('verify/')) {
-      token = input.split('verify/').pop().replace(/\//g, '');
+      // Full URL: /admin-panel/scan/verify/TOKEN/
+      token = input.split('verify/').pop().replace(/\//g, '').trim();
+    } else if (input.includes('qr_') && input.includes('.png')) {
+      // File path or URL like "qr_booking_17.png" or "media/qrcodes/qr_17_abc.png"
+      const match = input.match(/qr_(\d+)_([a-f0-9]+)/);
+      if (match) {
+        const bookingId = match[1];
+        fetch(`/api/booking/${bookingId}/token/`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.token && data.token.length >= 32) {
+              window.location.href = '/admin-panel/scan/verify/' + encodeURIComponent(data.token) + '/';
+            } else {
+              alert('❌ Booking not found or token not generated yet.');
+            }
+          })
+          .catch(err => {
+            console.error('Error:', err);
+            alert('❌ Could not fetch booking token. Try again.');
+          });
+        return;
+      } else {
+        alert('❌ Invalid QR image filename format.');
+        return;
+      }
     } else if (input.includes('/')) {
+      // Some other path format
       const parts = input.split('/').filter(p => p.length > 10);
       token = parts[parts.length - 1];
     }
 
-    window.location.href = '/admin-panel/scan/verify/' + token + '/';
+    if (token.length < 32) {
+      alert('❌ Invalid token! Should be 32 characters. Try:\n1. Paste the full verification URL, OR\n2. Enter just the booking ID number.');
+      return;
+    }
+
+    window.location.href = '/admin-panel/scan/verify/' + encodeURIComponent(token) + '/';
   }
 </script>
 {% endblock %}

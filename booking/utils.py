@@ -1,42 +1,19 @@
 # booking/utils.py
 
 import uuid
-import qrcode
+import random
 import urllib.parse
-from io import BytesIO
-from django.core.files.base import ContentFile
 from django.conf import settings
 
 
 def generate_token():
-    """Generate a unique secret token"""
+    """Generate a unique secret token for approve/reject links"""
     return uuid.uuid4().hex
 
 
-def generate_qr_code(booking, request):
-    """QR contains only the token — no URL"""
-    qr = qrcode.QRCode(
-        version=1,
-        error_correction=qrcode.constants.ERROR_CORRECT_H,
-        box_size=10,
-        border=4,
-    )
-    # Store ONLY token in QR — not full URL
-    qr.add_data(booking.qr_token)
-    qr.make(fit=True)
-
-    img = qr.make_image(fill_color="#c9a84c", back_color="#111111")
-
-    buffer = BytesIO()
-    img.save(buffer, format='PNG')
-    buffer.seek(0)
-
-    filename = f'qr_booking_{booking.id}.png'
-    booking.qr_code_image.save(
-        filename,
-        ContentFile(buffer.read()),
-        save=False
-    )
+def generate_booking_code():
+    """Generate a 12-digit booking code for driver verification"""
+    return ''.join([str(random.randint(0, 9)) for _ in range(12)])
 
 
 def build_admin_whatsapp_message(booking, request):
@@ -63,9 +40,13 @@ def build_admin_whatsapp_message(booking, request):
 
 def build_customer_approved_whatsapp(booking, request):
     """
-    Build WhatsApp message for customer after approval with QR link.
+    Build WhatsApp message for customer after approval with QR verification link.
     """
-    qr_url = request.build_absolute_uri(booking.qr_code_image.url)
+    # Verification link that contains the token (for admin to scan)
+    qr_verify_link = request.build_absolute_uri(
+        f'/admin-panel/scan/verify/{booking.qr_token}/'
+    )
+    qr_image_url = request.build_absolute_uri(booking.qr_code_image.url)
 
     message = (
         f"🎉 *Booking Approved — Om Muruga Travels*\n\n"
@@ -80,7 +61,9 @@ def build_customer_approved_whatsapp(booking, request):
         f"💰 Advance Paid: ₹{booking.advance_amount}\n\n"
         f"━━━━━━━━━━━━━━━━━━\n"
         f"📲 *Your Pickup QR Code:*\n"
-        f"{qr_url}\n\n"
+        f"{qr_image_url}\n\n"
+        f"🔗 *OR Click here for quick verification:*\n"
+        f"{qr_verify_link}\n\n"
         f"⚠️ *Important:*\n"
         f"• Screenshot this QR code\n"
         f"• Show it to admin at pickup\n"
@@ -111,3 +94,45 @@ def build_customer_rejected_whatsapp(booking):
         f"*Om Muruga Travels* 🚗"
     )
     return message
+
+
+def generate_qr_code(booking, request):
+    """
+    Generate QR code for booking verification.
+    """
+    import io
+    import qrcode
+    from django.core.files.base import ContentFile
+    
+    # Generate unique token if not already present
+    if not booking.qr_token:
+        booking.qr_token = generate_token()
+        # Save to ensure token is persisted
+        booking.save(update_fields=['qr_token'])
+    
+    # Build verification URL that will be encoded in QR code
+    verify_url = request.build_absolute_uri(
+        f'/admin-panel/scan/verify/{booking.qr_token}/'
+    )
+    
+    # Create QR code
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_L,
+        box_size=10,
+        border=2,
+    )
+    qr.add_data(verify_url)
+    qr.make(fit=True)
+    
+    # Generate image
+    img = qr.make_image(fill_color="black", back_color="white")
+    
+    # Convert to file
+    img_io = io.BytesIO()
+    img.save(img_io, format='PNG')
+    img_io.seek(0)
+    
+    # Save to booking
+    filename = f'qr_{booking.id}_{booking.qr_token[:8]}.png'
+    booking.qr_code_image.save(filename, ContentFile(img_io.getvalue()), save=False)

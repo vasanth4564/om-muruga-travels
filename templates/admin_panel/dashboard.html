@@ -7,45 +7,89 @@
         <h1>Admin <span class="gold">Dashboard</span></h1>
         <div style="display:flex; gap:12px; flex-wrap:wrap">
             <a href="{% url 'admin_scan' %}" class="btn-gold" style="background:#25d366">📷 Scan QR</a>
-            <a href="{% url 'admin_car_list' %}" class="btn-gold">Manage Cars</a>
+            <a href="{% url 'admin_car_list' %}" class="btn-gold">🚗 Manage Cars</a>
         </div>
     </div>
+    
+    <!-- Overall Stats -->
     <div class="stats-grid admin-stats">
       <div class="stat-card"><h3>{{ total }}</h3><p>Total Bookings</p></div>
       <div class="stat-card pending-stat"><h3>{{ pending }}</h3><p>Pending</p></div>
       <div class="stat-card approved-stat"><h3>{{ approved }}</h3><p>Approved</p></div>
       <div class="stat-card rejected-stat"><h3>{{ rejected }}</h3><p>Rejected</p></div>
     </div>
-    <div class="bookings-table-wrap">
-      <table class="bookings-table">
-        <thead>
-          <tr><th>#</th><th>Customer</th><th>Car</th><th>Type</th><th>Dates</th><th>Status</th><th>Actions</th></tr>
-        </thead>
-        <tbody>
-          {% for b in bookings %}
-          <tr>
-            <td>{{ b.id }}</td>
-            <td>{{ b.name }}<br><small>{{ b.phone }}</small></td>
-            <td>{{ b.car.name }}</td>
-            <td>{{ b.get_booking_type_display }}</td>
-            <td>{{ b.from_date }} to {{ b.to_date }}</td>
-            <td><span class="status-badge {{ b.status }}">{{ b.status|title }}</span></td>
-            <td>
-              <a href="{% url 'admin_booking_detail' b.id %}" class="btn-sm">View</a>
-              <form method="post" action="{% url 'admin_update_status' b.id %}" style="display:inline">
-                {% csrf_token %}
-                <select name="status" onchange="this.form.submit()" class="status-select">
-                  <option value="pending"  {% if b.status == 'pending'  %}selected{% endif %}>Pending</option>
-                  <option value="approved" {% if b.status == 'approved' %}selected{% endif %}>Approved</option>
-                  <option value="rejected" {% if b.status == 'rejected' %}selected{% endif %}>Rejected</option>
-                </select>
-              </form>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+
+    <!-- Car Bookings Section -->
+    {% if car_bookings %}
+    <div style="margin-bottom: 40px">
+      <h2 style="color: #c9a84c; margin-bottom: 20px">🚗 Car Bookings ({{ car_total }})</h2>
+      <div class="bookings-table-wrap">
+        <table class="bookings-table">
+          <thead>
+            <tr><th>#</th><th>Customer</th><th>Car</th><th>Type</th><th>Dates</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            {% for b in car_bookings %}
+            <tr>
+              <td>{{ b.id }}</td>
+              <td>{{ b.name }}<br><small>{{ b.phone }}</small></td>
+              <td>{{ b.car.name }}</td>
+              <td>{{ b.get_booking_type_display }}</td>
+              <td>{{ b.from_date }} to {{ b.to_date }}</td>
+              <td><span class="status-badge {{ b.status }}">{{ b.status|title }}</span></td>
+              <td>
+                <a href="{% url 'admin_booking_detail' b.id %}" class="btn-sm">View</a>
+                <form method="post" action="{% url 'admin_update_status' b.id %}" style="display:inline">
+                  {% csrf_token %}
+                  <select name="status" onchange="this.form.submit()" class="status-select">
+                    <option value="pending"  {% if b.status == 'pending'  %}selected{% endif %}>Pending</option>
+                    <option value="approved" {% if b.status == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="rejected" {% if b.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                  </select>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
+    {% endif %}
+
+    <!-- Cab Bookings Section -->
+    {% if cab_bookings %}
+    <div style="margin-bottom: 40px">
+      <h2 style="color: #2196F3; margin-bottom: 20px">🚖 Cab Bookings ({{ cab_total }})</h2>
+      <div class="bookings-table-wrap">
+        <table class="bookings-table">
+          <thead>
+            <tr><th>#</th><th>Customer</th><th>Pickup</th><th>Drop</th><th>Date</th><th>Fare</th><th>Status</th><th>Code</th></tr>
+          </thead>
+          <tbody>
+            {% for b in cab_bookings %}
+            <tr>
+              <td>{{ b.id }}</td>
+              <td>{{ b.name }}<br><small>{{ b.phone }}</small></td>
+              <td>{{ b.pickup_location }}</td>
+              <td>{{ b.dropoff_location }}</td>
+              <td>{{ b.travel_date }}</td>
+              <td>₹{{ b.total_fare }}</td>
+              <td><span class="status-badge {{ b.status }}">{{ b.status|title }}</span></td>
+              <td>
+                {% if b.booking_code %}
+                <span style="font-family: monospace; font-weight: bold; color: #c9a84c">{{ b.booking_code }}</span>
+                {% else %}
+                <span style="color: #999">-</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
   </div>
 </section>
 {% endblock %}

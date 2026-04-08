@@ -1,0 +1,440 @@
+{% extends 'base.html' %}
+{% block title %}Select Pickup & Dropoff Locations{% endblock %}
+{% block extra_css %}
+<style>
+  /* Leaflet CSS is loaded from CDN below */
+  
+  #map-container {
+    width: 100%;
+    height: 500px;
+    margin-bottom: 24px;
+    border-radius: 8px;
+    border: 2px solid var(--gold);
+    display: none;
+    z-index: 10;
+  }
+  
+  #map-container.active {
+    display: block;
+  }
+  
+  .location-section {
+    background: rgba(201, 168, 76, 0.08);
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+  }
+  
+  .location-display {
+    background: var(--dark-3);
+    padding: 12px;
+    border-radius: 6px;
+    margin: 12px 0;
+    word-break: break-word;
+    font-size: 0.9rem;
+  }
+  
+  .location-coords {
+    font-size: 0.8rem;
+    color: var(--grey-light);
+    font-family: monospace;
+  }
+  
+  .step-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  
+  .step-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    background: var(--dark-3);
+    color: var(--grey-light);
+  }
+  
+  .step-icon.active {
+    background: var(--gold);
+    color: var(--dark-1);
+  }
+  
+  .step-icon.completed {
+    background: #4caf50;
+    color: white;
+  }
+  
+  .step-text h4 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  
+  .step-text p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--grey-light);
+  }
+  
+  .map-instructions {
+    background: var(--dark-3);
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: var(--gold);
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  /* Customize Leaflet popup styles */
+  .leaflet-popup-content-wrapper {
+    background-color: #1a1a1a !important;
+    color: #fff !important;
+    border: 2px solid #c9a84c !important;
+  }
+
+  .leaflet-popup-tip {
+    background-color: #1a1a1a !important;
+  }
+
+  .leaflet-popup-close-button {
+    color: #c9a84c !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="booking-section">
+  <div class="container">
+    <div class="page-header">
+      <a href="{% url 'cab_booking' %}" class="back-link">← Back</a>
+      <h1>Select <span class="gold">Locations</span></h1>
+    </div>
+    
+    <div class="booking-card">
+      <!-- Pickup Location Section -->
+      <div class="location-section">
+        <div class="step-status">
+          <div class="step-icon" id="step1-icon">1</div>
+          <div class="step-text">
+            <h4>Pickup Location (From)</h4>
+            <p>Click the button below to select on map</p>
+          </div>
+        </div>
+        
+        <button type="button" id="select-pickup-btn" class="btn-gold-full">
+          📍 Select Pickup Location on Map
+        </button>
+        
+        <div class="location-display" id="pickup-display" style="display: none;">
+          <strong>✅ Selected Pickup:</strong>
+          <div id="pickup-location-name" style="margin-top: 8px;"></div>
+          <div id="pickup-coords" class="location-coords"></div>
+        </div>
+      </div>
+      
+      <!-- Dropoff Location Section -->
+      <div class="location-section">
+        <div class="step-status">
+          <div class="step-icon" id="step2-icon">2</div>
+          <div class="step-text">
+            <h4>Dropoff Location (To)</h4>
+            <p>Click the button below to select on map</p>
+          </div>
+        </div>
+        
+        <button type="button" id="select-dropoff-btn" class="btn-gold-full" disabled style="opacity: 0.5;">
+          📍 Select Dropoff Location on Map
+        </button>
+        
+        <div class="location-display" id="dropoff-display" style="display: none;">
+          <strong>✅ Selected Dropoff:</strong>
+          <div id="dropoff-location-name" style="margin-top: 8px;"></div>
+          <div id="dropoff-coords" class="location-coords"></div>
+        </div>
+      </div>
+      
+      <!-- Map Container -->
+      <div id="map-container"></div>
+      <div class="map-instructions" id="map-instructions" style="display: none;">
+        Click on the map to select the location, then click "Confirm Selection" button
+      </div>
+      
+      <!-- Fare Summary -->
+      <div style="background: rgba(76, 175, 80, 0.1); padding: 16px; border-radius: 8px; margin-top: 24px; display: none;" id="fare-summary">
+        <h3 style="margin-top: 0;">Fare Calculation</h3>
+        <div class="booking-summary">
+          <div class="summary-row">
+            <span>Distance</span>
+            <strong id="summary-distance">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>Rate per KM</span>
+            <strong>₹13.00</strong>
+          </div>
+          <div class="summary-row" style="border-top: 2px solid var(--gold); padding-top: 12px; margin-top: 12px;">
+            <span style="font-size: 1.1rem;">Total Fare</span>
+            <strong style="font-size: 1.3rem; color: var(--gold);" id="summary-fare">-</strong>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Continue Button -->
+      <button type="button" id="continue-btn" class="btn-gold-full" disabled style="margin-top: 24px; opacity: 0.5;">
+        Continue to Confirmation →
+      </button>
+      
+      <!-- Loading indicator -->
+      <div id="loading" style="display: none; text-align: center; padding: 20px; color: var(--gold);">
+        ⏳ Calculating distance using OSRM...
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Leaflet CSS and JS from CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<script>
+  let map;
+  let selectedMarker;
+  let isSelectingPickup = false;
+  let pickupLat, pickupLng, pickupLocation;
+  let dropoffLat, dropoffLng, dropoffLocation;
+  
+  const mapContainer = document.getElementById('map-container');
+  const selectPickupBtn = document.getElementById('select-pickup-btn');
+  const selectDropoffBtn = document.getElementById('select-dropoff-btn');
+  const continueBtn = document.getElementById('continue-btn');
+  const mapInstructions = document.getElementById('map-instructions');
+  const loadingDiv = document.getElementById('loading');
+  const fareSummary = document.getElementById('fare-summary');
+  
+  // Initialize Leaflet map
+  function initMap() {
+    if (map) return; // Already initialized
+    
+    // Default center (Bangalore, India)
+    const defaultCenter = [12.9716, 77.5946];
+    
+    map = L.map('map-container').setView(defaultCenter, 13);
+    
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+      maxZoom: 19,
+      minZoom: 3
+    }).addTo(map);
+    
+    // Add click listener to map
+    map.on('click', function(event) {
+      const lat = event.latlng.lat;
+      const lng = event.latlng.lng;
+      
+      // Remove previous marker
+      if (selectedMarker) {
+        map.removeLayer(selectedMarker);
+      }
+      
+      // Add new marker with popup
+      selectedMarker = L.marker([lat, lng], {
+        title: `${lat.toFixed(6)}, ${lng.toFixed(6)}`
+      }).addTo(map).bindPopup(`Lat: ${lat.toFixed(6)}<br>Lng: ${lng.toFixed(6)}`).openPopup();
+      
+      // Show confirmation
+      showConfirmationDialog(lat, lng);
+    });
+  }
+  
+  function showConfirmationDialog(lat, lng) {
+    const dialog = confirm(`Location selected:\n\nLat: ${lat.toFixed(6)}\nLng: ${lng.toFixed(6)}\n\nConfirm this location?`);
+    
+    if (dialog) {
+      if (isSelectingPickup) {
+        pickupLat = lat;
+        pickupLng = lng;
+        getLocationName(lat, lng, 'pickup');
+      } else {
+        dropoffLat = lat;
+        dropoffLng = lng;
+        getLocationName(lat, lng, 'dropoff');
+      }
+    }
+  }
+  
+  function getLocationName(lat, lng, type) {
+    // Use Nominatim (OpenStreetMap's free geocoding service) for reverse geocoding
+    const nominatimUrl = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`;
+    
+    fetch(nominatimUrl)
+      .then(response => response.json())
+      .then(data => {
+        let locationName = data.address?.road || data.address?.suburb || data.address?.city || 
+                          `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        
+        // Fallback to full address
+        if (data.address?.house_number && data.address?.road) {
+          locationName = `${data.address.house_number} ${data.address.road}, ${data.address.city || ''}`;
+        } else if (data.address?.road && data.address?.city) {
+          locationName = `${data.address.road}, ${data.address.city}`;
+        }
+        
+        if (type === 'pickup') {
+          pickupLocation = locationName;
+          updatePickupDisplay(locationName, lat, lng);
+        } else {
+          dropoffLocation = locationName;
+          updateDropoffDisplay(locationName, lat, lng);
+        }
+        
+        // Close map
+        mapContainer.classList.remove('active');
+        mapInstructions.style.display = 'none';
+        
+        // If both locations selected, calculate distance
+        if (pickupLat && dropoffLat) {
+          calculateDistance();
+        }
+      })
+      .catch(error => {
+        console.error('Geocoding error:', error);
+        
+        // Fallback if geocoding fails
+        const fallbackName = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        
+        if (type === 'pickup') {
+          pickupLocation = fallbackName;
+          updatePickupDisplay(fallbackName, lat, lng);
+        } else {
+          dropoffLocation = fallbackName;
+          updateDropoffDisplay(fallbackName, lat, lng);
+        }
+        
+        mapContainer.classList.remove('active');
+        mapInstructions.style.display = 'none';
+        
+        if (pickupLat && dropoffLat) {
+          calculateDistance();
+        }
+      });
+  }
+  
+  function updatePickupDisplay(locationName, lat, lng) {
+    document.getElementById('pickup-location-name').textContent = locationName;
+    document.getElementById('pickup-coords').textContent = `Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`;
+    document.getElementById('pickup-display').style.display = 'block';
+    
+    document.getElementById('step1-icon').classList.add('completed');
+    document.getElementById('step1-icon').textContent = '✓';
+    
+    // Enable dropoff selection
+    selectDropoffBtn.disabled = false;
+    selectDropoffBtn.style.opacity = '1';
+  }
+  
+  function updateDropoffDisplay(locationName, lat, lng) {
+    document.getElementById('dropoff-location-name').textContent = locationName;
+    document.getElementById('dropoff-coords').textContent = `Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`;
+    document.getElementById('dropoff-display').style.display = 'block';
+    
+    document.getElementById('step2-icon').classList.add('completed');
+    document.getElementById('step2-icon').textContent = '✓';
+  }
+  
+  function calculateDistance() {
+    loadingDiv.style.display = 'block';
+    
+    fetch('{% url "api_calculate_distance" %}', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}',
+      },
+      body: JSON.stringify({
+        pickup_lat: pickupLat,
+        pickup_lng: pickupLng,
+        dropoff_lat: dropoffLat,
+        dropoff_lng: dropoffLng,
+        pickup_location: pickupLocation,
+        dropoff_location: dropoffLocation,
+      }),
+    })
+    .then(response => response.json())
+    .then(data => {
+      loadingDiv.style.display = 'none';
+      
+      if (data.success) {
+        const distance = data.distance_km;
+        const fare = data.fare;
+        
+        // Show fare summary
+        document.getElementById('summary-distance').textContent = `${distance} km`;
+        document.getElementById('summary-fare').textContent = `₹${fare.toFixed(2)}`;
+        fareSummary.style.display = 'block';
+        
+        // Enable continue button
+        continueBtn.disabled = false;
+        continueBtn.style.opacity = '1';
+      } else {
+        alert('Error calculating distance: ' + (data.error || 'Unknown error'));
+        loadingDiv.style.display = 'none';
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('Error calculating distance. Please try again.');
+      loadingDiv.style.display = 'none';
+    });
+  }
+  
+  // Event listeners
+  selectPickupBtn.addEventListener('click', function() {
+    isSelectingPickup = true;
+    selectPickupBtn.disabled = true;
+    selectPickupBtn.style.opacity = '0.5';
+    
+    document.getElementById('step1-icon').classList.add('active');
+    
+    mapContainer.classList.add('active');
+    mapInstructions.style.display = 'block';
+    
+    // Ensure map container is visible and has proper size
+    setTimeout(() => {
+      if (map) {
+        map.invalidateSize();
+      } else {
+        initMap();
+      }
+    }, 100);
+  });
+  
+  selectDropoffBtn.addEventListener('click', function() {
+    isSelectingPickup = false;
+    selectDropoffBtn.disabled = true;
+    selectDropoffBtn.style.opacity = '0.5';
+    
+    document.getElementById('step2-icon').classList.add('active');
+    
+    mapContainer.classList.add('active');
+    mapInstructions.style.display = 'block';
+    
+    // Ensure map container is visible and has proper size
+    setTimeout(() => {
+      if (map) {
+        map.invalidateSize();
+      } else {
+        initMap();
+      }
+    }, 100);
+  });
+  
+  continueBtn.addEventListener('click', function() {
+    window.location.href = '{% url "cab_confirmation" %}';
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Booking Confirmed{% endblock %}
+{% block content %}
+<section class="booking-section">
+  <div class="container">
+    <div class="page-header">
+      <h1>Booking <span class="gold">Confirmed</span></h1>
+    </div>
+    
+    <div class="booking-card" style="text-align: center;">
+      <div style="font-size: 3rem; margin-bottom: 16px;">✅</div>
+      
+      <h2 style="color: var(--gold); margin-bottom: 8px;">Your cab has been booked!</h2>
+      <p style="color: var(--grey-light); margin-bottom: 24px;">
+        Your advance payment of ₹100 has been received. Admin will confirm your booking shortly.
+      </p>
+
+      <!-- Booking Summary -->
+      <div class="booking-summary" style="text-align: left; margin-bottom: 24px;">
+        <div class="summary-row">
+          <span>Booking ID</span>
+          <strong>#{{ booking.id }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Passenger</span>
+          <strong>{{ booking.name }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Pickup</span>
+          <strong>{{ booking.pickup_location }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Drop</span>
+          <strong>{{ booking.drop_location }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Travel Date</span>
+          <strong>{{ booking.travel_date }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Distance</span>
+          <strong>{{ booking.distance_km }} km</strong>
+        </div>
+        <div class="summary-row" style="border-top: 2px solid var(--gold); padding-top: 12px; margin-top: 12px;">
+          <span>Total Fare</span>
+          <strong style="color: var(--gold);">₹{{ booking.total_fare|floatformat:2 }}</strong>
+        </div>
+      </div>
+
+      <!-- Next Steps -->
+      <div style="background: rgba(201, 168, 76, 0.1); padding: 16px; border-radius: 8px; margin-bottom: 24px; text-align: left;">
+        <h4 style="margin-top: 0; color: var(--gold);">📋 Next Steps</h4>
+        <ol style="margin: 0; padding-left: 20px;">
+          <li>Our admin will review your booking</li>
+          <li>You'll receive a confirmation via WhatsApp</li>
+          <li>Driver details will be shared before your travel date</li>
+          <li>Pay the remaining fare to the driver on the day of travel</li>
+        </ol>
+      </div>
+
+      <!-- WhatsApp Notification -->
+      <p style="color: var(--grey-light); font-size: 0.85rem; margin-bottom: 16px;">
+        Admin will send you a message. You can also notify them:
+      </p>
+      <a href="{{ whatsapp_url }}" target="_blank" class="btn-gold-full">
+        📱 Notify Admin via WhatsApp
+      </a>
+
+      <!-- Back to Home -->
+      <a href="{% url 'home' %}" class="btn-outline-full" style="margin-top: 12px;">
+        ← Back to Home
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,7 +1,7 @@
 # booking/forms.py
 
 from django import forms
-from .models import Booking, Car, CarCategory
+from .models import Booking, Car, CarCategory, CabBooking
 import datetime
 
 
@@ -102,3 +102,30 @@ class CarCategoryForm(forms.ModelForm):
     class Meta:
         model  = CarCategory
         fields = ['name', 'seat_type', 'description']
+
+
+# ─── Cab Booking Forms ────────────────────────────────────────────────────────
+
+class CabBookingForm(forms.Form):
+    """Cab booking form with map-based location selection"""
+    name             = forms.CharField(max_length=100, widget=forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Full Name'}))
+    phone            = forms.CharField(max_length=15, widget=forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Phone Number'}))
+    alt_phone        = forms.CharField(max_length=15, required=False, widget=forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Alternate Phone (optional)'}))
+    email            = forms.EmailField(required=False, widget=forms.EmailInput(attrs={'class': 'form-input', 'placeholder': 'Email (optional)'}))
+    travel_date      = forms.DateField(widget=forms.DateInput(attrs={'class': 'form-input', 'type': 'date'}))
+
+    def clean(self):
+        cleaned = super().clean()
+        travel_date = cleaned.get('travel_date')
+        if travel_date and travel_date < datetime.date.today():
+            raise forms.ValidationError("Travel date cannot be in the past.")
+        return cleaned
+
+
+class CabBookingConfirmationForm(forms.Form):
+    """Confirmation form for cab booking"""
+    terms_accepted = forms.BooleanField(
+        required=True,
+        error_messages={'required': 'You must accept the Terms & Conditions to proceed.'},
+        widget=forms.CheckboxInput(attrs={'class': 'terms-checkbox'})
+    )

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Booking Already Processed{% endblock %}
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card" style="text-align:center; max-width:520px">
+    <div style="font-size:4rem; margin-bottom:16px">⚠️</div>
+    <h2>Already <span class="gold">Processed</span></h2>
+    <p style="color:var(--grey-light); margin: 16px 0">
+      This cab booking has already been <strong>{{ action|upper }}</strong>.
+    </p>
+
+    <div class="booking-summary" style="text-align:left; margin: 24px 0">
+      <div class="summary-row"><span>Booking ID</span><strong>#{{ booking.id }}</strong></div>
+      <div class="summary-row"><span>Customer</span><strong>{{ booking.name }}</strong></div>
+      <div class="summary-row"><span>Status</span>
+        <strong 
+          {% if action == 'approved' %}style="color:#4caf50"
+          {% elif action == 'rejected' %}style="color:#f44336"
+          {% elif action == 'verified' %}style="color:#2196F3"
+          {% elif action == 'completed' %}style="color:#4caf50"
+          {% endif %}
+        >
+          {{ action|upper }}
+        </strong>
+      </div>
+    </div>
+
+    <p style="color:var(--grey-light); font-size:0.9rem; margin-top:20px">
+      You cannot process this booking again. It has already been handled.
+    </p>
+  </div>
+</section>
+{% endblock %}

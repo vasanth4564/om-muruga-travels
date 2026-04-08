@@ -16,6 +16,10 @@
     <div class="status-banner rejected-banner">
       ❌ This booking has been <strong>Rejected</strong>
     </div>
+    {% elif booking.status == 'cancelled' %}
+    <div class="status-banner cancelled-banner">
+      ✖ This booking has been <strong>Cancelled</strong> by the customer
+    </div>
     {% else %}
     <div class="status-banner pending-banner">
       ⏳ This booking is <strong>Pending</strong> review
@@ -70,6 +74,11 @@
     <!-- Update Status Form -->
     <div class="admin-action-card">
       <h3>🔧 Update Booking Status</h3>
+      {% if booking.status == 'cancelled' %}
+      <div class="status-notice cancelled-notice">
+        <p>⚠️ This booking has been cancelled by the customer and cannot be modified.</p>
+      </div>
+      {% else %}
       <form method="post" action="{% url 'admin_update_status' booking.id %}" class="status-form">
         {% csrf_token %}
         <select name="status" class="status-select">
@@ -79,6 +88,7 @@
         </select>
         <button type="submit" class="btn-gold">Update Status</button>
       </form>
+      {% endif %}
     </div>
 
     <!-- WhatsApp Notification Section -->

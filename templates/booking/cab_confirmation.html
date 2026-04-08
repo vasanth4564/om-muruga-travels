@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Booking{% endblock %}
+{% block content %}
+<section class="booking-section">
+  <div class="container">
+    <div class="page-header">
+      <a href="{% url 'cab_locations' %}" class="back-link">← Back</a>
+      <h1>Confirm <span class="gold">Booking</span></h1>
+    </div>
+    
+    <div class="booking-card">
+      <!-- Journey Summary -->
+      <h3>Journey Summary</h3>
+      <div class="booking-summary" style="margin-bottom: 24px;">
+        <div class="summary-row">
+          <span>Passenger Name</span>
+          <strong>{{ details.name }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Phone</span>
+          <strong>{{ details.phone }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Travel Date</span>
+          <strong>{{ details.travel_date }}</strong>
+        </div>
+      </div>
+
+      <!-- Location Details -->
+      <h3>Locations</h3>
+      <div class="booking-summary" style="margin-bottom: 24px;">
+        <div class="summary-row">
+          <span>Pickup Location</span>
+          <div style="text-align: right;">
+            <strong style="display: block; margin-bottom: 4px;">{{ pickup_location }}</strong>
+            <a href="https://maps.google.com/?q=" target="_blank" style="font-size: 0.85rem; color: var(--gold);">
+              🗺️ View on Map
+            </a>
+          </div>
+        </div>
+        <div class="summary-row">
+          <span>Dropoff Location</span>
+          <div style="text-align: right;">
+            <strong style="display: block; margin-bottom: 4px;">{{ dropoff_location }}</strong>
+            <a href="https://maps.google.com/?q=" target="_blank" style="font-size: 0.85rem; color: var(--gold);">
+              🗺️ View on Map
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fare Calculation -->
+      <div style="background: rgba(201, 168, 76, 0.1); padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+        <h4 style="margin-top: 0;">Fare Calculation (Auto-Calculated)</h4>
+        <div class="booking-summary" style="margin-bottom: 0;">
+          <div class="summary-row">
+            <span>Distance</span>
+            <strong>{{ distance_km }} km</strong>
+          </div>
+          <div class="summary-row">
+            <span>Rate per KM</span>
+            <strong>₹{{ fare_per_km }}</strong>
+          </div>
+          <div class="summary-row" style="border-top: 2px solid var(--gold); padding-top: 12px; margin-top: 12px;">
+            <span style="font-size: 1.1rem;">Total Fare</span>
+            <strong style="font-size: 1.3rem; color: var(--gold);">₹{{ total_fare|floatformat:2 }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Advance Payment (due now)</span>
+            <strong>₹100.00</strong>
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--grey-light); margin-top: 12px; margin-bottom: 0;">
+          ✅ Distance calculated using OSRM (free routing service). No manual tampering possible.
+        </p>
+      </div>
+
+      <!-- Terms & Confirmation -->
+      <form method="post">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 16px;">
+          <label style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
+            {{ form.terms_accepted }}
+            <span>I agree to the Terms & Conditions and confirm the booking</span>
+          </label>
+          {% if form.terms_accepted.errors %}
+            <p style="color: var(--error); font-size: 0.9rem; margin-top: 8px;">
+              {{ form.terms_accepted.errors.0 }}
+            </p>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn-gold-full">
+          💳 Confirm & Pay ₹100 Advance
+        </button>
+      </form>
+
+      <p style="text-align: center; color: var(--grey-light); font-size: 0.85rem; margin-top: 16px;">
+        The remaining fare (₹{{ total_fare|floatformat:2 }} - ₹100 = ₹{{ remaining_fare|floatformat:2 }}) will be collected from the driver at the end of the trip.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

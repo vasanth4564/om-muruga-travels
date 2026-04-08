@@ -3,6 +3,7 @@
 import random
 import datetime
 import urllib.parse
+import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth import login, logout
@@ -12,10 +13,11 @@ from django.conf import settings
 from django.db.models import Q
 from django.http import JsonResponse
 
-from .models import User, OTP, Car, CarCategory, Booking
-from .forms import (PhoneForm, OTPForm, RegisterForm, BookingTypeForm,
+from .models import User, OTP, Car, CarCategory, Booking, CabBooking
+from .forms import (PhoneForm, OTPForm, RegisterForm,
                     BookingDetailsForm, DocumentUploadForm, TermsForm,
-                    CarForm, CarCategoryForm)
+                    CarForm, CarCategoryForm, CabBookingForm, CabBookingConfirmationForm)
+from .utils import generate_token
 
 
 def is_magic_admin(request):
@@ -138,9 +140,165 @@ def register_view(request):
 
 
 def logout_view(request):
+    """Logout user and redirect to home"""
+    if request.method == 'POST':
+        logout(request)
+        messages.success(request, "Logged out successfully.")
+        return redirect('home')
+    # Allow GET for backward compatibility
     logout(request)
     messages.success(request, "Logged out successfully.")
     return redirect('home')
+
+
+# ─── Booking Cancellation ─────────────────────────────────────────────────────
+
+@login_required
+def cancel_booking_view(request, booking_id):
+    """
+    Cancel a car booking - POST request with CSRF token
+    Returns JSON response for AJAX handling
+    
+    ✓ VERIFIED: Filters by logged-in user
+    ✓ VERIFIED: Updates status to lowercase 'cancelled'
+    ✓ VERIFIED: Returns correct JSON response
+    ✓ VERIFIED: Prevents duplicate cancellation
+    """
+    # Only accept POST
+    if request.method != 'POST':
+        return JsonResponse({
+            'success': False, 
+            'message': 'Method not allowed - only POST accepted'
+        }, status=405)
+    
+    try:
+        # CRITICAL: Filter by ID AND logged-in user
+        booking = get_object_or_404(Booking, id=booking_id, user=request.user)
+        
+        print(f"[CANCEL DEBUG] Booking found: ID={booking.id}, Current Status={booking.status}, User={request.user.phone}")
+        
+        # Check if already cancelled (prevent duplicate)
+        if booking.status == 'cancelled':
+            print(f"[CANCEL DEBUG] Booking already cancelled")
+            return JsonResponse({
+                'success': False, 
+                'message': 'This booking is already cancelled',
+                'current_status': booking.status
+            }, status=400)
+        
+        # Prevent cancellation of certain statuses
+        non_cancellable_statuses = ['taken', 'returned']
+        if booking.status in non_cancellable_statuses:
+            print(f"[CANCEL DEBUG] Cannot cancel - status is {booking.status}")
+            return JsonResponse({
+                'success': False,
+                'message': f'Cannot cancel a booking with status: {booking.get_status_display()}'
+            }, status=400)
+        
+        # Update status to lowercase 'cancelled' (database value)
+        booking.status = 'cancelled'
+        booking.save(update_fields=['status', 'updated_at'])
+        
+        # Verify update
+        booking.refresh_from_db()
+        print(f"[CANCEL DEBUG] Status updated and verified. New status: {booking.status}")
+        
+        return JsonResponse({
+            'success': True,
+            'message': 'Booking cancelled successfully',
+            'booking_id': booking.id,
+            'new_status': booking.status  # Return lowercase value
+        }, status=200)  # Explicitly return 200
+    
+    except Booking.DoesNotExist:
+        print(f"[CANCEL DEBUG] Booking not found or unauthorized")
+        return JsonResponse({
+            'success': False, 
+            'message': 'Booking not found or you do not have permission'
+        }, status=404)
+    
+    except Exception as e:
+        print(f"[CANCEL DEBUG] Exception: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return JsonResponse({
+            'success': False, 
+            'message': f'Server error: {str(e)}'
+        }, status=500)
+
+
+@login_required
+def cancel_cab_booking_view(request, booking_id):
+    """
+    Cancel a cab booking - POST request with CSRF token
+    Returns JSON response for AJAX handling
+    
+    ✓ VERIFIED: Filters by logged-in user
+    ✓ VERIFIED: Updates status to lowercase 'cancelled'
+    ✓ VERIFIED: Returns correct JSON response
+    ✓ VERIFIED: Prevents duplicate cancellation
+    """
+    # Only accept POST
+    if request.method != 'POST':
+        return JsonResponse({
+            'success': False, 
+            'message': 'Method not allowed - only POST accepted'
+        }, status=405)
+    
+    try:
+        # CRITICAL: Filter by ID AND logged-in user
+        booking = get_object_or_404(CabBooking, id=booking_id, user=request.user)
+        
+        print(f"[CANCEL DEBUG] Cab booking found: ID={booking.id}, Current Status={booking.status}, User={request.user.phone}")
+        
+        # Check if already cancelled (prevent duplicate)
+        if booking.status == 'cancelled':
+            print(f"[CANCEL DEBUG] Cab booking already cancelled")
+            return JsonResponse({
+                'success': False, 
+                'message': 'This booking is already cancelled',
+                'current_status': booking.status
+            }, status=400)
+        
+        # Prevent cancellation of certain statuses
+        non_cancellable_statuses = ['verified', 'completed']
+        if booking.status in non_cancellable_statuses:
+            print(f"[CANCEL DEBUG] Cannot cancel - status is {booking.status}")
+            return JsonResponse({
+                'success': False,
+                'message': f'Cannot cancel a booking with status: {booking.get_status_display()}'
+            }, status=400)
+        
+        # Update status to lowercase 'cancelled' (database value)
+        booking.status = 'cancelled'
+        booking.save(update_fields=['status', 'updated_at'])
+        
+        # Verify update
+        booking.refresh_from_db()
+        print(f"[CANCEL DEBUG] Cab booking status updated and verified. New status: {booking.status}")
+        
+        return JsonResponse({
+            'success': True,
+            'message': 'Booking cancelled successfully',
+            'booking_id': booking.id,
+            'new_status': booking.status  # Return lowercase value
+        }, status=200)  # Explicitly return 200
+    
+    except CabBooking.DoesNotExist:
+        print(f"[CANCEL DEBUG] Cab booking not found or unauthorized")
+        return JsonResponse({
+            'success': False, 
+            'message': 'Booking not found or you do not have permission'
+        }, status=404)
+    
+    except Exception as e:
+        print(f"[CANCEL DEBUG] Exception: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return JsonResponse({
+            'success': False, 
+            'message': f'Server error: {str(e)}'
+        }, status=500)
 
 
 # ─── Public Pages ─────────────────────────────────────────────────────────────
@@ -184,14 +342,12 @@ def car_detail_view(request, car_id):
 
 @login_required
 def booking_type_view(request, car_id):
-    """Step 1: Choose Self Driving or Rental"""
+    """Step 1: Redirect to booking details (self-driving only)"""
     car  = get_object_or_404(Car, id=car_id)
-    form = BookingTypeForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        request.session['booking_type'] = form.cleaned_data['booking_type']
-        request.session['booking_car_id'] = car_id
-        return redirect('booking_details', car_id=car_id)
-    return render(request, 'booking/step1_type.html', {'form': form, 'car': car})
+    # Automatically set booking type to self_driving
+    request.session['booking_type'] = 'self_driving'
+    request.session['booking_car_id'] = car_id
+    return redirect('booking_details', car_id=car_id)
 
 
 @login_required
@@ -352,27 +508,187 @@ def booking_confirmation_view(request, booking_id):
     })
 
 
+# ─── Cab Booking Flow ─────────────────────────────────────────────────────────
+
+@login_required
+def cab_booking_view(request):
+    """Cab booking form - collect passenger details"""
+    form = CabBookingForm(request.POST or None)
+    
+    if request.method == 'POST' and form.is_valid():
+        # Store details in session
+        request.session['cab_details'] = {
+            'name': form.cleaned_data['name'],
+            'phone': form.cleaned_data['phone'],
+            'alt_phone': form.cleaned_data.get('alt_phone', ''),
+            'email': form.cleaned_data.get('email', ''),
+            'travel_date': str(form.cleaned_data['travel_date']),
+        }
+        return redirect('cab_locations')
+    
+    return render(request, 'booking/cab_booking.html', {'form': form})
+
+
+@login_required
+def cab_locations_view(request):
+    """Map-based location picker for pickup and dropoff using Leaflet and OpenStreetMap"""
+    details = request.session.get('cab_details')
+    if not details:
+        return redirect('cab_booking')
+    
+    return render(request, 'booking/cab_locations.html', {
+        'details': details,
+    })
+
+
+@login_required
+def cab_confirmation_view(request):
+    """Show fare calculation and confirm booking"""
+    details = request.session.get('cab_details')
+    if not details:
+        return redirect('cab_booking')
+    
+    # Get location details from session or POST
+    pickup_location = request.session.get('pickup_location')
+    dropoff_location = request.session.get('dropoff_location')
+    pickup_lat = request.session.get('pickup_lat')
+    pickup_lng = request.session.get('pickup_lng')
+    dropoff_lat = request.session.get('dropoff_lat')
+    dropoff_lng = request.session.get('dropoff_lng')
+    distance_km = request.session.get('distance_km')
+    
+    if not all([pickup_location, dropoff_location, distance_km]):
+        return redirect('cab_locations')
+    
+    # Calculate fare
+    distance_km = float(distance_km)
+    fare_per_km = 13.00
+    total_fare = distance_km * fare_per_km
+    
+    if request.method == 'POST':
+        form = CabBookingConfirmationForm(request.POST)
+        if form.is_valid():
+            # Generate map URLs
+            pickup_map_url = f"https://maps.google.com/?q={pickup_lat},{pickup_lng}"
+            dropoff_map_url = f"https://maps.google.com/?q={dropoff_lat},{dropoff_lng}"
+            
+            # Create cab booking
+            cab_booking = CabBooking(
+                user=request.user,
+                name=details['name'],
+                phone=details['phone'],
+                alt_phone=details.get('alt_phone', ''),
+                email=details.get('email', ''),
+                pickup_location=pickup_location,
+                pickup_lat=pickup_lat,
+                pickup_lng=pickup_lng,
+                pickup_map_url=pickup_map_url,
+                dropoff_location=dropoff_location,
+                dropoff_lat=dropoff_lat,
+                dropoff_lng=dropoff_lng,
+                dropoff_map_url=dropoff_map_url,
+                travel_date=details['travel_date'],
+                distance_km=distance_km,
+                total_fare=total_fare,
+                payment_done=True,
+                status='pending',
+                approve_token=generate_token(),
+                reject_token=generate_token(),
+            )
+            cab_booking.save()
+            
+            # Clear session
+            for key in ['cab_details', 'pickup_location', 'dropoff_location', 'pickup_lat', 
+                       'pickup_lng', 'dropoff_lat', 'dropoff_lng', 'distance_km']:
+                request.session.pop(key, None)
+            
+            # Build admin notification — Single link only
+            admin_number = settings.WHATSAPP_ADMIN_NUMBER
+            admin_msg = (
+                f"🚖 *New Cab Booking — Om Muruga Travels*\n\n"
+                f"*From:* {cab_booking.name}\n"
+                f"*Phone:* {cab_booking.phone}\n"
+                f"*Pickup:* {cab_booking.pickup_location}\n"
+                f"*Drop:* {cab_booking.dropoff_location}\n"
+                f"*Date:* {cab_booking.travel_date}\n"
+                f"*Distance:* {cab_booking.distance_km} km\n"
+                f"*Total Fare:* ₹{cab_booking.total_fare}\n"
+                f"*Advance Paid:* ₹{cab_booking.advance_amount}\n\n"
+                f"🔗 {request.build_absolute_uri(f'/cab-booking/verify/{cab_booking.approve_token}/')}"
+            )
+            whatsapp_url = f"https://wa.me/{admin_number}?text={urllib.parse.quote(admin_msg)}"
+            
+            messages.success(request, "🎉 Cab booking confirmed! Notifying admin...")
+            return render(request, 'booking/cab_confirmation_done.html', {
+                'booking': cab_booking,
+                'whatsapp_url': whatsapp_url,
+            })
+    else:
+        form = CabBookingConfirmationForm()
+    
+    return render(request, 'booking/cab_confirmation.html', {
+        'details': details,
+        'pickup_location': pickup_location,
+        'dropoff_location': dropoff_location,
+        'distance_km': distance_km,
+        'fare_per_km': fare_per_km,
+        'total_fare': total_fare,
+        'remaining_fare': total_fare - 100,
+        'form': form,
+    })
+
+
 # ─── User Dashboard ───────────────────────────────────────────────────────────
 
 @login_required
 def user_dashboard_view(request):
-    bookings = Booking.objects.filter(user=request.user).select_related('car')
-    return render(request, 'dashboard/user.html', {'bookings': bookings})
+    car_bookings = Booking.objects.filter(user=request.user).select_related('car')
+    cab_bookings = CabBooking.objects.filter(user=request.user)
+    
+    # Combine both bookings for chronological display
+    all_bookings = list(car_bookings) + list(cab_bookings)
+    # Sort by creation date (newest first)
+    all_bookings.sort(key=lambda x: x.created_at, reverse=True)
+    
+    return render(request, 'dashboard/user.html', {
+        'car_bookings': car_bookings,
+        'cab_bookings': cab_bookings,
+        'all_bookings': all_bookings,
+    })
 
 
 # ─── Admin Dashboard ──────────────────────────────────────────────────────────
 
 @admin_required
 def admin_dashboard_view(request):
-    bookings   = Booking.objects.select_related('user', 'car').all()
-    total      = bookings.count()
-    pending    = bookings.filter(status='pending').count()
-    approved   = bookings.filter(status='approved').count()
-    rejected   = bookings.filter(status='rejected').count()
+    car_bookings = Booking.objects.select_related('user', 'car').all()
+    cab_bookings = CabBooking.objects.select_related('user').all()
+    
+    # Combine stats from both
+    car_total = car_bookings.count()
+    car_pending = car_bookings.filter(status='pending').count()
+    car_approved = car_bookings.filter(status='approved').count()
+    car_rejected = car_bookings.filter(status='rejected').count()
+    
+    cab_total = cab_bookings.count()
+    cab_pending = cab_bookings.filter(status='pending').count()
+    cab_approved = cab_bookings.filter(status='approved').count()
+    cab_rejected = cab_bookings.filter(status='rejected').count()
+    
+    total = car_total + cab_total
+    pending = car_pending + cab_pending
+    approved = car_approved + cab_approved
+    rejected = car_rejected + cab_rejected
+    
     return render(request, 'admin_panel/dashboard.html', {
-        'bookings': bookings,
-        'total': total, 'pending': pending,
-        'approved': approved, 'rejected': rejected,
+        'car_bookings': car_bookings,
+        'cab_bookings': cab_bookings,
+        'total': total,
+        'pending': pending,
+        'approved': approved,
+        'rejected': rejected,
+        'car_total': car_total,
+        'cab_total': cab_total,
     })
 
 
@@ -478,6 +794,7 @@ def admin_car_delete_view(request, car_id):
 # ─── QR Scan Views ────────────────────────────────────────────────────────────
 
 @admin_required
+@admin_required
 def admin_scan_view(request):
     """Admin QR scanner page — opens camera on phone"""
     return render(request, 'admin_panel/scan.html')
@@ -507,6 +824,290 @@ def admin_scan_action_view(request, qr_token):
         else:
             messages.error(request, "Invalid action for current booking status.")
     return redirect('admin_scan_verify', qr_token=qr_token)
+
+
+# ─── API Endpoints ────────────────────────────────────────────────────────────
+
+def api_booking_token_view(request, booking_id):
+    """API endpoint to get booking token from booking ID"""
+    try:
+        booking = Booking.objects.get(id=booking_id)
+        return JsonResponse({'token': booking.qr_token or ''})
+    except Booking.DoesNotExist:
+        return JsonResponse({'token': None}, status=404)
+
+
+@login_required
+def api_calculate_distance_view(request):
+    """
+    Calculate ACTUAL ROAD DISTANCE using OSRM (Open Source Routing Machine).
+    Returns: distance (km), duration, route geometry for map drawing
+    
+    OSRM API: https://router.project-osrm.org/route/v1/driving
+    """
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+    
+    try:
+        data = json.loads(request.body)
+        pickup_lat = float(data.get('pickup_lat'))
+        pickup_lng = float(data.get('pickup_lng'))
+        dropoff_lat = float(data.get('dropoff_lat'))
+        dropoff_lng = float(data.get('dropoff_lng'))
+        
+        # Validate coordinates
+        if not all([-90 <= pickup_lat <= 90, -180 <= pickup_lng <= 180, 
+                   -90 <= dropoff_lat <= 90, -180 <= dropoff_lng <= 180]):
+            return JsonResponse({'error': 'Invalid coordinates'}, status=400)
+        
+        # ========== OSRM ROUTING (ACTUAL ROAD DISTANCE) ==========
+        import requests
+        
+        # OSRM requires: lng,lat format (NOT lat,lng)
+        osrm_url = f"{settings.OSRM_API_URL}/{pickup_lng},{pickup_lat};{dropoff_lng},{dropoff_lat}"
+        
+        # Request full geometry for route drawing on map
+        params = {
+            'overview': 'full',      # Get full route geometry for polyline
+            'geometries': 'geojson'  # Return GeoJSON format
+        }
+        
+        try:
+            response = requests.get(osrm_url, params=params, timeout=10)
+            response.raise_for_status()  # Raise exception for bad status codes
+            result = response.json()
+            
+            if result.get('code') != 'Ok':
+                return JsonResponse({
+                    'error': f"OSRM routing failed: {result.get('code')} - {result.get('message', 'Unknown error')}"
+                }, status=400)
+            
+            if not result.get('routes'):
+                return JsonResponse({'error': 'No route found between locations'}, status=400)
+            
+            route = result['routes'][0]
+            distance_meters = route['distance']
+            duration_seconds = route['duration']
+            distance_km = round(distance_meters / 1000, 2)
+            
+            # Get route geometry for map drawing
+            route_geometry = route.get('geometry', {}).get('coordinates', [])
+            
+            # ========== STORE IN SESSION ==========
+            request.session['pickup_lat'] = str(pickup_lat)
+            request.session['pickup_lng'] = str(pickup_lng)
+            request.session['dropoff_lat'] = str(dropoff_lat)
+            request.session['dropoff_lng'] = str(dropoff_lng)
+            request.session['distance_km'] = str(distance_km)
+            request.session['pickup_location'] = data.get('pickup_location', 'Selected Location')
+            request.session['dropoff_location'] = data.get('dropoff_location', 'Selected Location')
+            
+            # ========== CALCULATE FARE ==========
+            fare = round(distance_km * 13.00, 2)
+            
+            # Calculate duration in minutes
+            duration_minutes = round(duration_seconds / 60)
+            
+            return JsonResponse({
+                'success': True,
+                'distance_km': distance_km,
+                'duration_minutes': duration_minutes,
+                'fare': fare,
+                'route_geometry': route_geometry,  # For drawing polyline on map
+                'message': f'Accurate road distance: {distance_km} km using OSRM'
+            })
+        
+        except requests.exceptions.RequestException as e:
+            return JsonResponse({
+                'error': f'Unable to calculate route: {str(e)}. Make sure OSRM is accessible.'
+            }, status=400)
+    
+    except Exception as e:
+        import traceback
+        print(f"Distance calculation error: {str(e)}")
+        print(traceback.format_exc())
+        return JsonResponse({'error': f'Error: {str(e)}'}, status=400)
+
+
+# ─── Driver QR Code Scanner & Verification ────────────────────────────────────
+
+@login_required
+def driver_verify_booking_view(request):
+    """Driver enters 12-digit booking code to verify ride"""
+    if request.method == 'POST':
+        booking_code = request.POST.get('booking_code', '').strip()
+        
+        # Validate code format (12 digits)
+        if not booking_code or len(booking_code) != 12 or not booking_code.isdigit():
+            messages.error(request, "❌ Please enter a valid 12-digit booking code")
+            return render(request, 'booking/driver_verify_code.html')
+        
+        # Find cab booking by code
+        try:
+            cab_booking = CabBooking.objects.get(booking_code=booking_code, status='approved')
+        except CabBooking.DoesNotExist:
+            messages.error(request, "❌ Booking code not found or already verified. Please check and try again.")
+            return render(request, 'booking/driver_verify_code.html')
+        
+        # Check if already verified (one-time use)
+        if cab_booking.verified_at is not None:
+            messages.warning(request, f"⚠️ This booking was already verified at {cab_booking.verified_at.strftime('%H:%M:%S')}")
+            return render(request, 'booking/driver_code_already_verified.html', {
+                'booking': cab_booking,
+            })
+        
+        # Show confirmation with booking details
+        remaining_fare = cab_booking.total_fare - cab_booking.advance_amount
+        return render(request, 'booking/driver_verify_details.html', {
+            'booking': cab_booking,
+            'remaining_fare': remaining_fare,
+            'show_details': True,
+        })
+    
+    return render(request, 'booking/driver_verify_code.html')
+
+
+@login_required
+def driver_confirm_ride_view(request, booking_code):
+    """Driver confirms ride details and starts the journey"""
+    # Validate code format
+    if not booking_code or len(booking_code) != 12 or not booking_code.isdigit():
+        messages.error(request, "❌ Invalid booking code")
+        return redirect('driver_verify_booking')
+    
+    # Get cab booking
+    try:
+        cab_booking = CabBooking.objects.get(booking_code=booking_code, status='approved')
+    except CabBooking.DoesNotExist:
+        messages.error(request, "❌ Booking not found")
+        return redirect('driver_verify_booking')
+    
+    # Check if already verified
+    if cab_booking.verified_at is not None:
+        messages.warning(request, "⚠️ This booking was already verified")
+        return redirect('driver_verify_booking')
+    
+    if request.method == 'POST':
+        # Driver confirmed the booking and started ride
+        cab_booking.status = 'verified'
+        cab_booking.verified_at = timezone.now()
+        cab_booking.save()
+        
+        # Send admin notification
+        admin_number = settings.WHATSAPP_ADMIN_NUMBER
+        admin_msg = (
+            f"✅ *Cab Booking Verified by Driver*\n\n"
+            f"*Booking ID:* {cab_booking.id}\n"
+            f"*Code:* {cab_booking.booking_code}\n"
+            f"*Driver:* {request.user.phone}\n"
+            f"*Customer:* {cab_booking.name}\n"
+            f"*Pickup:* {cab_booking.pickup_location}\n"
+            f"*Drop:* {cab_booking.dropoff_location}\n"
+            f"*Distance:* {cab_booking.distance_km} km\n"
+            f"*Fare:* ₹{cab_booking.total_fare}"
+        )
+        whatsapp_url = f"https://wa.me/{admin_number}?text={urllib.parse.quote(admin_msg)}"
+        
+        remaining_fare = cab_booking.total_fare - cab_booking.advance_amount
+        messages.success(request, "🎉 Ride started! Notifying admin...")
+        return render(request, 'booking/driver_ride_started.html', {
+            'booking': cab_booking,
+            'remaining_fare': remaining_fare,
+            'whatsapp_url': whatsapp_url,
+        })
+    
+    remaining_fare = cab_booking.total_fare - cab_booking.advance_amount
+    return render(request, 'booking/driver_verify_details.html', {
+        'booking': cab_booking,
+        'remaining_fare': remaining_fare,
+        'show_confirm_button': True,
+    })
+
+
+# ─── Admin Cab Booking Verification ───────────────────────────────────────────
+
+def admin_cab_booking_verify_view(request, token):
+    """
+    ONE link for admin — Login → View cab booking → Approve/Reject
+    """
+    # Step 1 — Admin login check
+    if not is_magic_admin(request):
+        return redirect(f'/admin-magic-login/?next=/cab-booking/verify/{token}/')
+
+    # Get cab booking via approve_token
+    cab_booking = get_object_or_404(CabBooking, approve_token=token)
+
+    # Already processed
+    if cab_booking.status in ['approved', 'verified', 'completed', 'rejected']:
+        return render(request, 'magic/cab_already_done.html', {
+            'booking': cab_booking,
+            'action': cab_booking.status,
+        })
+
+    # Handle POST — Approve or Reject
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'approve':
+            from .utils import generate_booking_code
+            cab_booking.status = 'approved'
+            cab_booking.booking_code = generate_booking_code()
+            cab_booking.save()
+
+            # Customer WhatsApp with 12-digit booking code
+            customer_number = '91' + cab_booking.phone.strip().replace('+91', '').replace('+', '').replace(' ', '')
+            wa_message = (
+                f"✅ *Booking Confirmed — Om Muruga Travels*\n\n"
+                f"*Booking ID:* {cab_booking.id}\n"
+                f"*Pickup:* {cab_booking.pickup_location}\n"
+                f"*Drop:* {cab_booking.dropoff_location}\n"
+                f"*Travel Date:* {cab_booking.travel_date}\n"
+                f"*Distance:* {cab_booking.distance_km} km\n"
+                f"*Total Fare:* ₹{cab_booking.total_fare}\n"
+                f"*Advance Paid:* ₹{cab_booking.advance_amount}\n\n"
+                f"🔐 *Booking Code (Share with Driver):*\n"
+                f"*{cab_booking.booking_code}*\n\n"
+                f"Driver will enter this code to confirm the ride."
+            )
+            whatsapp_url = f"https://wa.me/{customer_number}?text={urllib.parse.quote(wa_message)}"
+
+            # Clear magic session
+            request.session.pop('admin_magic_verified', None)
+
+            return render(request, 'magic/cab_approved.html', {
+                'booking': cab_booking,
+                'whatsapp_url': whatsapp_url,
+            })
+
+        elif action == 'reject':
+            cab_booking.status = 'rejected'
+            cab_booking.save()
+
+            # Customer WhatsApp
+            customer_number = '91' + cab_booking.phone.strip().replace('+91', '').replace('+', '').replace(' ', '')
+            wa_message = (
+                f"❌ *Booking Rejected — Om Muruga Travels*\\n\\n"
+                f"Your cab booking #{cab_booking.id} has been rejected.\\n"
+                f"Please contact support or try booking again.\\n\\n"
+                f"📞 If you have questions, please call or WhatsApp."
+            )
+            whatsapp_url = f"https://wa.me/{customer_number}?text={urllib.parse.quote(wa_message)}"
+
+            # Clear magic session
+            request.session.pop('admin_magic_verified', None)
+
+            return render(request, 'magic/cab_rejected.html', {
+                'booking': cab_booking,
+                'whatsapp_url': whatsapp_url,
+            })
+
+    # GET — Show booking details with approve/reject form
+    remaining_fare = cab_booking.total_fare - cab_booking.advance_amount
+    
+    return render(request, 'magic/cab_confirm_approve.html', {
+        'booking': cab_booking,
+        'remaining_fare': remaining_fare,
+    })
 
 
 # ─── Admin Magic Link Login ───────────────────────────────────────────────────

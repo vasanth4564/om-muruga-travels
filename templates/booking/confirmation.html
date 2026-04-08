@@ -1,12 +1,29 @@
 {% extends 'base.html' %}
 {% block title %}Booking Confirmed!{% endblock %}
+{% block extra_css %}
+<style>
+  .confirmation-card {
+    animation: slideUp 0.5s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+{% endblock %}
 {% block content %}
 <section class="booking-section">
   <div class="container">
     <div class="booking-card confirmation-card">
+      {% if booking.status == 'cancelled' %}
+      <div class="confirm-icon">✕</div>
+      <h2>Booking <span class="gold">Cancelled</span></h2>
+      <p>Booking #{{ booking.id }} has been cancelled.</p>
+      {% else %}
       <div class="confirm-icon">🎉</div>
       <h2>Booking <span class="gold">Confirmed!</span></h2>
       <p>Thank you, {{ booking.name }}. Your booking is received and pending approval.</p>
+      {% endif %}
 
       <div class="booking-summary">
         <div class="summary-row"><span>Booking ID</span><strong>#{{ booking.id }}</strong></div>
@@ -14,17 +31,56 @@
         <div class="summary-row"><span>Type</span><strong>{{ booking.get_booking_type_display }}</strong></div>
         <div class="summary-row"><span>From</span><strong>{{ booking.from_date }}</strong></div>
         <div class="summary-row"><span>To</span><strong>{{ booking.to_date }}</strong></div>
-        <div class="summary-row"><span>Status</span><strong class="status-badge pending">Pending</strong></div>
+        <div class="summary-row">
+          <span>Status</span>
+          <strong class="status-badge {{ booking.status }}">
+            {% if booking.status == 'cancelled' %}
+              CANCELLED
+            {% elif booking.status == 'pending' %}
+              PENDING
+            {% elif booking.status == 'approved' %}
+              APPROVED
+            {% elif booking.status == 'rejected' %}
+              REJECTED
+            {% elif booking.status == 'taken' %}
+              TAKEN
+            {% elif booking.status == 'returned' %}
+              RETURNED
+            {% else %}
+              {{ booking.status|upper }}
+            {% endif %}
+          </strong>
+        </div>
         <div class="summary-row"><span>Advance Paid</span><strong class="gold">₹{{ booking.advance_amount }}</strong></div>
       </div>
 
       <div class="confirm-actions">
+        {% if booking.status != 'cancelled' %}
+        <button class="btn-cancel-booking" data-booking-id="{{ booking.id }}" data-booking-type="car" type="button">
+          ✕ Cancel Booking
+        </button>
+        {% else %}
+        <div class="cancelled-notice">
+          <span class="cancelled-badge">✓ Cancelled</span>
+          <p>This booking has been cancelled and cannot be modified.</p>
+        </div>
+        {% endif %}
+        
+        {% if booking.status != 'cancelled' %}
         <a href="{{ whatsapp_url }}" target="_blank" class="btn-whatsapp">
           📲 Notify via WhatsApp
         </a>
+        {% endif %}
+        
         <a href="{% url 'user_dashboard' %}" class="btn-outline-dark">View My Bookings</a>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  // Debug logging on page load
+  console.log('[CONFIRMATION PAGE] Loaded with booking status:', document.querySelector('.status-badge')?.textContent);
+  console.log('[CONFIRMATION PAGE] Cancel button present:', document.querySelector('.btn-cancel-booking') !== null);
+</script>
 {% endblock %}

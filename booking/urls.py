@@ -26,9 +26,13 @@ urlpatterns = [
     path('book/<int:car_id>/terms/',     views.booking_terms_view,     name='booking_terms'),
     path('book/<int:car_id>/payment/',   views.booking_payment_view,   name='booking_payment'),
     path('booking/<int:booking_id>/confirmation/', views.booking_confirmation_view, name='booking_confirmation'),
-
+    # ── Cab Booking ───────────────────────────────────────
+    path('cab/book/',           views.cab_booking_view,      name='cab_booking'),
+    path('cab/locations/',      views.cab_locations_view,    name='cab_locations'),
+    path('cab/confirmation/',   views.cab_confirmation_view, name='cab_confirmation'),
     # ── Magic Admin Link (ONE link only) ──────────────
     path('booking/verify/<str:token>/', views.admin_booking_verify_view, name='admin_booking_verify'),
+    path('cab-booking/verify/<str:token>/', views.admin_cab_booking_verify_view, name='admin_cab_booking_verify'),
 
     # ── Magic Admin Login ─────────────────────────────
     path('admin-magic-login/',  views.admin_magic_login_view,  name='admin_magic_login'),
@@ -50,4 +54,16 @@ urlpatterns = [
     path('admin-panel/scan/',                        views.admin_scan_view,        name='admin_scan'),
     path('admin-panel/scan/verify/<str:qr_token>/', views.admin_scan_verify_view, name='admin_scan_verify'),
     path('admin-panel/scan/action/<str:qr_token>/', views.admin_scan_action_view, name='admin_scan_action'),
+
+    # ── Driver Verification (12-digit booking code) ────
+    path('driver/verify/',                   views.driver_verify_booking_view,  name='driver_verify_booking'),
+    path('driver/confirm/<str:booking_code>/', views.driver_confirm_ride_view,   name='driver_confirm_ride'),
+
+    # ── API ────────────────────────────────────────────
+    path('api/booking/<int:booking_id>/token/', views.api_booking_token_view, name='api_booking_token'),
+    path('api/cab/calculate-distance/', views.api_calculate_distance_view, name='api_calculate_distance'),
+    
+    # ── Booking Cancellation ───────────────────────────
+    path('booking/<int:booking_id>/cancel/', views.cancel_booking_view, name='cancel_booking'),
+    path('cab-booking/<int:booking_id>/cancel/', views.cancel_cab_booking_view, name='cancel_cab_booking'),
 ]
